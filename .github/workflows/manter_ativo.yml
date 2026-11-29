@@ -1,0 +1,37 @@
+# Mantem o projeto do Supabase ativo (o plano gratis pausa depois de 7 dias sem uso).
+# Roda sozinho a cada 3 dias. Pra testar: aba Actions > Manter Supabase ativo > Run workflow.
+name: Manter Supabase ativo
+
+on:
+  schedule:
+    - cron: '17 12 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Chamar o Supabase
+        run: |
+          URL=$(grep -oE "SUPABASE_URL: *'[^']+'" config.js | sed -E "s/.*'([^']+)'/\1/")
+          KEY=$(grep -oE "SUPABASE_ANON_KEY: *'[^']+'" config.js | sed -E "s/.*'([^']+)'/\1/")
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "O config.js esta sem o endereco ou a chave do Supabase."
+            exit 1
+          fi
+          RESP=$(curl -sS --fail-with-body -X POST "${URL%/}/rest/v1/rpc/ping" \
+            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}')
+          echo "Resposta do Supabase: $RESP"
+
+      - name: Registrar no repositorio (evita o GitHub desligar a automacao)
+        run: |
+          date -u +"%Y-%m-%d %H:%M UTC" > ultimo_ping.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ultimo_ping.txt
+          git commit -m "Manter ativo" && git push || echo "Nada pra registrar"

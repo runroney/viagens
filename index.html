@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Viagens">
+<title>Controle de Viagens</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#f4f6f6;--card:#fff;--tx:#1d2626;--mu:#62706f;--ln:#e2e7e6;--pri:#0f766e;--pri2:#e3f3f1;--red:#c0392b;--red2:#fdecea;--amb:#9a6700;--amb2:#fff4d6;--grn:#1e7d3a;--grn2:#e5f5ea;--r:14px}
+@media (prefers-color-scheme:dark){:root{--bg:#121717;--card:#1c2323;--tx:#eef3f2;--mu:#9aa9a7;--ln:#2c3635;--pri:#2fb3a5;--pri2:#163633;--red:#ff8a7a;--red2:#3a1f1c;--amb:#f0c05a;--amb2:#3a3018;--grn:#6fd28f;--grn2:#16301f}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding:0 14px calc(100px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:10px;padding:16px 0 10px;padding-top:calc(16px + env(safe-area-inset-top))}
+header h1{font-size:21px;margin:0;flex:1;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{color:var(--mu);font-size:14px;margin:-6px 0 12px}
+.ib{background:var(--card);width:42px;height:42px;border-radius:12px;font-size:20px;cursor:pointer;border:1px solid var(--ln);flex:none}
+.sb{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:6px 12px;font-size:14px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.ct{color:var(--mu);font-size:14px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.big{font-size:30px;font-weight:700;letter-spacing:-.5px}
+.mu{color:var(--mu);font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.row+.row{margin-top:4px}
+.bar{height:10px;background:var(--ln);border-radius:6px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pri);border-radius:6px}
+.bar.over i{background:var(--red)}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:600;cursor:pointer;background:var(--pri);color:#fff;text-align:center;text-decoration:none}
+.btn.sec{background:var(--card);color:var(--tx);border:1px solid var(--ln)}
+.btn.dan{background:var(--red2);color:var(--red)}
+.btn+.btn{margin-top:10px}
+.tc{display:flex;gap:10px}.tc>*{flex:1;min-width:0;margin-top:0!important}
+.vcard{cursor:pointer}.vcard h3{margin:0 0 2px;font-size:18px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--ln);cursor:pointer}
+.item:last-child{border-bottom:0}
+.emo{width:40px;height:40px;border-radius:12px;background:var(--pri2);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.item .t{flex:1;min-width:0}.item .t b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.val{font-weight:650;white-space:nowrap;text-align:right}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:var(--amb2);color:var(--amb);margin-left:4px;white-space:nowrap}
+.tag.ok{background:var(--grn2);color:var(--grn)}.tag.pri{background:var(--pri2);color:var(--pri)}
+.day{font-size:13px;color:var(--mu);font-weight:600;margin:14px 2px 2px;text-transform:capitalize}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav .in{display:flex;max-width:560px;width:100%}
+nav button{flex:1;border:0;background:none;padding:9px 0 11px;font-size:12px;color:var(--mu);cursor:pointer;min-width:0}
+nav button span{display:block;font-size:21px}
+nav button.on{color:var(--pri);font-weight:650}
+.fab{position:fixed;right:max(18px,calc(50% - 262px));bottom:calc(82px + env(safe-area-inset-bottom));z-index:6;border:0;background:var(--pri);color:#fff;border-radius:30px;padding:15px 22px;font-size:17px;font-weight:650;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet .pn{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 14px;font-size:20px}
+label.f,div.f{display:block;margin-bottom:14px}
+label.f>span,div.f>span{display:block;font-size:14px;color:var(--mu);margin-bottom:6px;font-weight:550}
+.in1{width:100%;border:1px solid var(--ln);background:var(--card);border-radius:12px;padding:13px;font-size:17px;min-width:0}
+textarea.in1{min-height:70px;resize:vertical}
+select.in1{appearance:none;-webkit-appearance:none}
+.money{font-size:32px;font-weight:700;text-align:center;padding:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label span{display:inline-block;padding:10px 14px;border-radius:24px;border:1px solid var(--ln);background:var(--card);font-size:15px;cursor:pointer;color:var(--tx);margin:0;font-weight:500}
+.chips input:checked+span{background:var(--pri);border-color:var(--pri);color:#fff}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.sw input{width:26px;height:26px;accent-color:var(--pri);flex:none}
+.err{color:var(--red);font-size:14px;margin:-6px 0 12px;display:none}
+.res{background:var(--pri2);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.res b{font-size:20px}
+.demo{background:var(--amb2);color:var(--amb);font-size:13px;border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.empty{text-align:center;padding:26px 10px;color:var(--mu)}
+.empty .e{font-size:44px}
+.hs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin:0 -2px;scrollbar-width:none}
+.hs::-webkit-scrollbar{display:none}
+.hs button{flex:none;border:1px solid var(--ln);background:var(--card);border-radius:20px;padding:8px 13px;font-size:14px;cursor:pointer}
+.hs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:#1d2626;color:#fff;padding:11px 18px;border-radius:24px;font-size:15px;z-index:30;max-width:90vw;text-align:center}
+.sync{font-size:13px;color:var(--mu);margin:-4px 0 12px}.sync.pen{color:var(--amb)}.sync.err{color:var(--red)}
+.login{padding-top:12vh}.login .logo{font-size:52px;text-align:center}.login h1{text-align:center;font-size:24px;margin:6px 0 4px}
+details.mais{background:var(--card);border:1px solid var(--ln);border-radius:12px;margin-bottom:14px}
+details.mais>summary{padding:13px 14px;cursor:pointer;font-weight:600;color:var(--pri);list-style:none}
+details.mais>summary::-webkit-details-marker{display:none}
+details.mais>summary:after{content:'▾';float:right}
+details.mais[open]>summary:after{content:'▴'}
+details.mais>.dc{padding:0 12px 2px}
+details.mais .in1,details.mais .chips label span{background:var(--bg)}
+.ax{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.ax .a{display:flex;align-items:center;gap:6px;border:1px solid var(--ln);background:var(--bg);border-radius:10px;padding:6px 8px;font-size:14px;max-width:100%}
+.ax .a b{font-weight:500;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}
+.ax .a button{border:0;background:none;color:var(--red);font-size:18px;cursor:pointer;padding:0 2px}
+.fbtn{display:inline-block;border:1px dashed var(--pri);color:var(--pri);border-radius:10px;padding:9px 12px;font-size:14px;cursor:pointer;font-weight:600}
+.fbtn input{display:none}
+.ev{border-left:4px solid var(--pri);padding:8px 10px;margin:6px 0;background:var(--bg);border-radius:0 10px 10px 0;cursor:pointer}
+.ev.res2{border-left-color:var(--amb)}
+.ev .h{font-weight:650}
+.trecho{border:1px solid var(--ln);border-radius:12px;padding:10px 10px 0;margin-bottom:10px;background:var(--card)}
+.chk{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--ln)}
+.chk:last-child{border-bottom:0}
+.chk input{width:24px;height:24px;accent-color:var(--pri);flex:none}
+.chk .t{flex:1;min-width:0}
+.chk.ok .t{text-decoration:line-through;color:var(--mu)}
+.chk .x{border:0;background:none;color:var(--mu);font-size:20px;cursor:pointer}
+.add{display:flex;gap:8px;margin-bottom:12px}.add .in1{flex:1}.add .btn{width:auto;padding:0 18px}
+.viewer img{width:100%;border-radius:12px;display:block;margin-bottom:12px}
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.stat div{background:var(--bg);border-radius:10px;padding:9px 10px}
+.stat b{display:block;font-size:17px}
+a.lk{color:var(--pri)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js"></script>
+<script>
+(function(){
+'use strict';
+var VERSAO='2.0';
+var CATS=[
+ {id:'hospedagem',n:'Hospedagem',e:'🏨'},
+ {id:'alimentacao',n:'Alimentação',e:'🍽️',t:['Café da manhã','Almoço','Jantar','Lanche','Mercado','Doces e sorvete']},
+ {id:'carro',n:'Carro',e:'⛽',t:['Gasolina','Pedágio','Estacionamento','Outros do carro']},
+ {id:'passeios',n:'Passeios',e:'🎡'},
+ {id:'transporte',n:'Transporte',e:'✈️'},
+ {id:'compras',n:'Compras',e:'🛍️'},
+ {id:'outros',n:'Outros',e:'📌'}];
+var CAT={};CATS.forEach(function(c){CAT[c.id]=c});
+var MOEDAS=[['BRL','R$'],['USD','US$'],['EUR','€'],['ARS','$ arg'],['UYU','$ uru'],['CLP','$ chi'],['PYG','₲'],['GBP','£']];
+var SIMB={};MOEDAS.forEach(function(m){SIMB[m[0]]=m[1]});
+var TIPOS_RES=[['voo','✈️','Voo'],['hotel','🏨','Hotel'],['carro','🚗','Aluguel de carro'],['outro','📌','Outra reserva']];
+var TR={};TIPOS_RES.forEach(function(t){TR[t[0]]={e:t[1],n:t[2]}});
+var TIPOS_AT=[['passeio','🎡','Passeio'],['refeicao','🍽️','Refeição'],['deslocamento','🚗','Deslocamento'],['outro','📌','Outro']];
+var TA={};TIPOS_AT.forEach(function(t){TA[t[0]]={e:t[1],n:t[2]}});
+var MODELOS_PADRAO=[
+ {id:'p-basico',nome:'Básico',itens:['Documentos (RG/CNH)','Documentos das crianças','Carregadores','Remédios','Escovas e pasta de dente','Roupas de dormir','Roupa íntima','Chinelo','Casaco leve','Fone de ouvido']},
+ {id:'p-praia',nome:'Praia',itens:['Protetor solar','Roupa de banho','Toalha de praia','Óculos de sol','Boné ou chapéu','Repelente','Saída de praia','Bolsa térmica']},
+ {id:'p-frio',nome:'Frio',itens:['Casaco pesado','Luvas','Gorro','Cachecol','Meia grossa','Hidratante labial','Segunda pele']}];
+
+// ---------- dados ----------
+// Tudo é salvo no aparelho na hora. Com o Supabase configurado, as mudanças entram numa
+// fila e sobem quando tiver internet; o que o outro lança desce sozinho.
+var CFG=window.APP_CONFIG||{};
+var REMOTO=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY);
+var KEY=REMOTO?'cv_dados_sync_v1':'cv_dados_v1';
+var LISTAS={viagens:'viagem',gastos:'gasto',reservas:'reserva',atividades:'atividade',mala:'mala',modelos:'modelo'};
+var LISTA={};Object.keys(LISTAS).forEach(function(k){LISTA[LISTAS[k]]=k});
+function memNova(){return {config:{pagadores:['Roney','Daniela'],pessoas:['Roney','Daniela','Matheus','Sofia']},viagens:[],gastos:[],reservas:[],atividades:[],mala:[],modelos:[],fila:{},upl:{},ultimo:''}}
+var mem=memNova();
+var pronto=false,sb=null,sessao=null,ocupado=false,denovo=false,sync={st:REMOTO?'ini':'local',msg:''};
+function carregar(){try{var t=localStorage.getItem(KEY);if(t){var d=JSON.parse(t);if(d&&d.viagens){var n=memNova();Object.keys(n).forEach(function(k){if(d[k]==null)d[k]=n[k]});if(!d.config.pessoas)d.config.pessoas=n.config.pessoas;mem=d}}}catch(e){}}
+function gravar(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){toast('Memória do aparelho cheia. Apague viagens antigas.')}}
+function uid(){try{if(crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
+function enfileirar(id,tipo,dados,excluido){if(!REMOTO)return;mem.fila[id]={id:id,tipo:tipo,dados:dados,excluido:!!excluido}}
+function achar(lista,id){return mem[lista].filter(function(x){return x.id===id})[0]}
+function viagem(id){return achar('viagens',id)}
+function de(lista,vid){return mem[lista].filter(function(x){return x.viagem_id===vid})}
+function gastosDe(vid){return de('gastos',vid)}
+function salvar(lista,obj){obj.atualizado=new Date().toISOString();var a=mem[lista],i=a.findIndex(function(x){return x.id===obj.id});if(i<0)a.push(obj);else a[i]=obj;enfileirar(obj.id,LISTAS[lista],obj,false);gravar();sincronizar()}
+function tirar(lista,ids){var fora=mem[lista].filter(function(x){return ids.indexOf(x.id)>=0});mem[lista]=mem[lista].filter(function(x){return ids.indexOf(x.id)<0});
+ fora.forEach(function(o){enfileirar(o.id,LISTAS[lista],o,true);apagarAnexos(o.anexos)})}
+function excluir(lista,id){
+ tirar(lista,[id]);
+ if(lista==='viagens')['gastos','reservas','atividades','mala'].forEach(function(l){tirar(l,de(l,id).map(function(x){return x.id}))});
+ if(lista==='reservas'||lista==='atividades')tirar('gastos',mem.gastos.filter(function(g){return g.ref_id===id}).map(function(g){return g.id}));
+ gravar();sincronizar()}
+function salvarConfig(){enfileirar('config','config',mem.config,false);gravar();sincronizar()}
+function P(){return mem.config.pagadores}
+function PES(){return mem.config.pessoas&&mem.config.pessoas.length?mem.config.pessoas:P()}
+function jaEntrou(){try{return !!localStorage.getItem('cv_logado')}catch(e){return false}}
+function marcarEntrou(em){try{if(em)localStorage.setItem('cv_logado',em);else localStorage.removeItem('cv_logado')}catch(e){}}
+function pendentes(){return Object.keys(mem.fila).length+Object.keys(mem.upl).length}
+
+function aplicar(r){if(!r||!r.id||mem.fila[r.id])return false;
+ if(r.tipo==='config'){if(!r.excluido&&r.dados&&r.dados.pagadores){mem.config=r.dados;if(!mem.config.pessoas)mem.config.pessoas=memNova().config.pessoas}return true}
+ var l=LISTA[r.tipo];if(!l)return false;var a=mem[l],i=a.findIndex(function(x){return x.id===r.id});
+ if(r.excluido){if(i>=0)a.splice(i,1)}else{var d=r.dados||{};d.id=r.id;if(i<0)a.push(d);else a[i]=d}
+ return true}
+
+function sincronizar(){
+ if(!REMOTO)return;
+ if(!sb){mostrarSync();return}
+ if(!sessao){sb.auth.getSession().then(function(r){var s2=r&&r.data&&r.data.session;if(s2){sessao=s2;ouvir();sincronizar()}else{sync.st=navigator.onLine===false?'off':'err';mostrarSync()}}).catch(function(){sync.st='off';mostrarSync()});return}
+ if(ocupado){denovo=true;return}
+ ocupado=true;denovo=false;
+ var ids=Object.keys(mem.fila),foto={};ids.forEach(function(k){foto[k]=JSON.stringify(mem.fila[k])});
+ var envio=ids.length?sb.from('registros').upsert(ids.map(function(k){var f=mem.fila[k];return {id:f.id,tipo:f.tipo,dados:f.dados,excluido:f.excluido}})):Promise.resolve({});
+ envio.then(function(r){if(r&&r.error)throw r.error;
+   ids.forEach(function(k){if(mem.fila[k]&&JSON.stringify(mem.fila[k])===foto[k])delete mem.fila[k]});gravar();
+   return baixar(0,false)})
+  .then(function(mudou){return subirAnexos().then(function(){return mudou})})
+  .then(function(mudou){sync.st=pendentes()?'pen':'ok';sync.msg='';if(mudou)render();else mostrarSync();preBaixar()})
+  .catch(function(e){sync.st=navigator.onLine===false?'off':'err';sync.msg=(e&&e.message)||'';
+    if(e&&(e.code==='PGRST301'||/JWT|token/i.test(sync.msg)))sb.auth.refreshSession().catch(function(){});
+    mostrarSync()})
+  .then(function(){ocupado=false;if(denovo)sincronizar()})}
+// baixa o que mudou desde a última vez (com 2 min de folga), em páginas de 1000
+function baixar(inicio,mudou){
+ var desde=mem.ultimo?new Date(new Date(mem.ultimo).getTime()-120000).toISOString():null;
+ var q=sb.from('registros').select('id,tipo,dados,excluido,atualizado').order('atualizado',{ascending:true}).order('id',{ascending:true}).range(inicio,inicio+999);
+ if(desde)q=q.gte('atualizado',desde);
+ return q.then(function(r){if(r.error)throw r.error;var rows=r.data||[];
+  rows.forEach(function(x){if(aplicar(x))mudou=true;if(!mem.ultimo||x.atualizado>mem.ultimo)mem.ultimo=x.atualizado});
+  gravar();return rows.length===1000?baixar(inicio+1000,mudou):mudou})}
+function iniciarRemoto(){
+ if(!window.supabase||!window.supabase.createClient){pronto=true;sync.st='off';render();return}
+ sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'cv_sessao'}});
+ sb.auth.onAuthStateChange(function(ev,s){if(ev==='SIGNED_OUT'){sessao=null;if(navigator.onLine!==false)marcarEntrou(null);render();return}if(s){var antes=!!sessao;sessao=s;if(!antes){render();sincronizar()}}});
+ sb.auth.getSession().then(function(r){pronto=true;sessao=r&&r.data&&r.data.session;
+   if(!sessao&&r&&r.error&&jaEntrou())sync.st='off';
+   render();if(sessao){sincronizar();ouvir()}}).catch(function(){pronto=true;if(jaEntrou())sync.st='off';render()});
+ window.addEventListener('online',sincronizar);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')sincronizar()});
+ setInterval(sincronizar,60000)}
+var ouvindo=false;
+function ouvir(){if(ouvindo||!sb)return;ouvindo=true;try{sb.channel('registros-mudancas').on('postgres_changes',{event:'*',schema:'public',table:'registros'},function(p){if(aplicar(p.new)){gravar();if($('.sheet'))sujo=true;else render()}}).subscribe()}catch(e){}}
+function textoSync(){
+ if(sync.st==='local')return '';
+ var n=pendentes();
+ if(sync.st==='ok'&&!n)return '<div class="sync">✓ Sincronizado</div>';
+ if(sync.st==='err')return '<div class="sync err">Não deu pra sincronizar agora. Tento de novo sozinho.'+(n?' '+n+(n===1?' alteração guardada':' alterações guardadas')+' no aparelho.':'')+'</div>';
+ if(n)return '<div class="sync pen">⏳ '+n+(n===1?' alteração esperando':' alterações esperando')+' internet. Já está salvo no aparelho.</div>';
+ if(sync.st==='off')return '<div class="sync pen">Sem internet. Pode lançar normal que salva no aparelho.</div>';
+ return '<div class="sync">Sincronizando…</div>'}
+function mostrarSync(){var e=$('#syncbox');if(e)e.innerHTML=textoSync()}
+
+// ---------- anexos (foto ou PDF), guardados no aparelho e no Supabase ----------
+var IDB=null;
+function idb(){if(IDB)return IDB;IDB=new Promise(function(res){try{var r=indexedDB.open('cv_anexos',1);r.onupgradeneeded=function(){r.result.createObjectStore('b')};r.onsuccess=function(){res(r.result)};r.onerror=function(){res(null)}}catch(e){res(null)}});return IDB}
+function idbOp(modo,fn){return idb().then(function(d){if(!d)return null;return new Promise(function(res){try{var t=d.transaction('b',modo),st=t.objectStore('b'),q=fn(st);t.oncomplete=function(){res(q&&q.result)};t.onerror=function(){res(null)}}catch(e){res(null)}})})}
+function idbPut(k,v){return idbOp('readwrite',function(s){return s.put(v,k)})}
+function idbGet(k){return idbOp('readonly',function(s){return s.get(k)})}
+function idbDel(k){return idbOp('readwrite',function(s){return s.delete(k)})}
+function prepararArquivo(f){
+ if(/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name))return comprimir(f);
+ if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){if(f.size>8e6)return Promise.reject('PDF muito grande (máximo 8 MB).');return Promise.resolve({blob:f,mime:'application/pdf',ext:'pdf'})}
+ return Promise.reject('Use foto ou PDF.')}
+function comprimir(f){return new Promise(function(res,rej){var u=URL.createObjectURL(f),im=new Image();
+ im.onload=function(){var m=1600,w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,m/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res({blob:b,mime:'image/jpeg',ext:'jpg'}):rej('Não deu pra ler a foto.')},'image/jpeg',0.8)};
+ im.onerror=function(){URL.revokeObjectURL(u);rej('Não deu pra ler essa foto. Tente tirar um print e anexar o print.')};im.src=u})}
+function subirAnexos(){
+ if(!sb||!sessao)return Promise.resolve();
+ var ids=Object.keys(mem.upl);
+ return ids.reduce(function(p,id){return p.then(function(){var u=mem.upl[id];
+  return idbGet(id).then(function(b){if(!b){delete mem.upl[id];gravar();return}
+   return sb.storage.from('anexos').upload(u.caminho,b,{contentType:u.mime,upsert:true}).then(function(r){if(!r.error){delete mem.upl[id];gravar()}})})}).catch(function(){})},Promise.resolve())}
+function apagarAnexos(lista){(lista||[]).forEach(function(a){idbDel(a.id);delete mem.upl[a.id];if(sb&&sessao)sb.storage.from('anexos').remove([a.caminho]).catch(function(){})})}
+var baixando=false;
+// deixa no aparelho os anexos das reservas e passeios de viagens que não acabaram (cartão de embarque sem internet)
+function preBaixar(){if(baixando||!sb||!sessao)return;baixando=true;var hj=hoje(),lst=[];
+ mem.viagens.filter(function(v){return v.fim>=hj}).forEach(function(v){de('reservas',v.id).concat(de('atividades',v.id)).forEach(function(r){(r.anexos||[]).forEach(function(a){lst.push(a)})})});
+ lst.slice(0,20).reduce(function(p,a){return p.then(function(){return idbGet(a.id).then(function(b){if(b)return;return baixarAnexo(a).catch(function(){})})})},Promise.resolve()).then(function(){baixando=false})}
+function baixarAnexo(a){return sb.storage.from('anexos').createSignedUrl(a.caminho,3600).then(function(r){if(r.error||!r.data)throw 0;return fetch(r.data.signedUrl)}).then(function(x){if(!x.ok)throw 0;return x.blob()}).then(function(b){idbPut(a.id,b);return b})}
+function abrirAnexo(a){idbGet(a.id).then(function(b){
+ if(b)return mostrarAnexo(a,b);
+ if(!sb||!sessao){toast('Sem internet pra baixar esse arquivo agora.');return}
+ toast('Baixando…');baixarAnexo(a).then(function(b2){mostrarAnexo(a,b2)}).catch(function(){toast('O arquivo ainda não chegou. Se acabou de ser anexado no outro celular, tente daqui a pouco.')})})}
+function mostrarAnexo(a,b){var u=URL.createObjectURL(b.type?b:new Blob([b],{type:a.mime}));
+ var h='<div class="viewer"><h2>'+esc(a.nome||'Anexo')+'</h2>';
+ if(/^image/.test(a.mime))h+='<img src="'+u+'" alt="">';
+ h+='<a class="btn" href="'+u+'" target="_blank" rel="noopener">'+(/pdf/.test(a.mime)?'Abrir PDF':'Abrir em tela cheia')+'</a>';
+ if(navigator.canShare)h+='<button class="btn sec" data-sh="1">Compartilhar / salvar</button>';
+ h+='<button class="btn sec" data-x="1">Fechar</button></div>';
+ var s=document.createElement('div');s.className='sheet ov';s.style.zIndex=20;s.innerHTML='<div class="pn">'+h+'</div>';document.body.appendChild(s);document.body.style.overflow='hidden';
+ var fe=function(){s.remove();URL.revokeObjectURL(u);if(!$('.sheet'))document.body.style.overflow=''};s.addEventListener('click',function(e){if(e.target===s)fe()});
+ (function(){$('[data-x]',s).onclick=fe;var sh=$('[data-sh]',s);
+  sh&&(sh.onclick=function(){try{var f=new File([b],(a.nome||'anexo').replace(/[^\w.-]+/g,'_')+(/pdf/.test(a.mime)?'.pdf':'.jpg'),{type:a.mime});if(navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});else toast('Esse aparelho não deixa compartilhar arquivo.')}catch(e){toast('Esse aparelho não deixa compartilhar arquivo.')}})})()}
+// componente de anexos dentro dos formulários
+function blocoAnexos(lista,rotulo){return '<div class="f"><span>'+(rotulo||'Anexos')+'</span><div class="ax" data-ax="1"></div><label class="fbtn">📎 Anexar foto ou PDF<input type="file" accept="image/*,application/pdf" data-fi="1"></label></div>'}
+function ligarAnexos(s,lista,vid){var box=$('[data-ax]',s),fi=$('[data-fi]',s),cur=(lista||[]).slice();
+ function desenhar(){box.innerHTML=cur.map(function(a,i){return '<div class="a">'+(/pdf/.test(a.mime)?'📄':'🖼️')+'<b data-ver="'+i+'">'+esc(a.nome)+'</b><button type="button" data-rm="'+i+'" aria-label="Remover">×</button></div>'}).join('');
+  box.querySelectorAll('[data-ver]').forEach(function(e){e.onclick=function(){abrirAnexoSemFechar(cur[+e.dataset.ver])}});
+  box.querySelectorAll('[data-rm]').forEach(function(e){e.onclick=function(){cur.splice(+e.dataset.rm,1);desenhar()}})}
+ fi.onchange=function(){var f=fi.files&&fi.files[0];fi.value='';if(!f)return;toast('Preparando arquivo…');
+  prepararArquivo(f).then(function(p){var id=uid(),a={id:id,nome:(f.name||'foto').replace(/\.[^.]+$/,'').slice(0,40)||'arquivo',mime:p.mime,caminho:vid+'/'+id+'.'+p.ext};
+   return idbPut(id,p.blob).then(function(){cur.push(a);desenhar();toast('Anexado')})}).catch(function(e){toast(typeof e==='string'?e:'Não deu pra anexar esse arquivo.')})};
+ desenhar();
+ return function(){var antes=(lista||[]).map(function(a){return a.id}),agora=cur.map(function(a){return a.id});
+  cur.forEach(function(a){if(antes.indexOf(a.id)<0&&REMOTO)mem.upl[a.id]={caminho:a.caminho,mime:a.mime}});
+  (lista||[]).forEach(function(a){if(agora.indexOf(a.id)<0)apagarAnexos([a])});
+  return cur}}
+function abrirAnexoSemFechar(a){abrirAnexo(a)}
+function listaAnexos(lista){if(!lista||!lista.length)return '';return '<div class="ax" style="margin-top:6px">'+lista.map(function(a,i){return '<div class="a" data-abre="'+esc(a.id)+'">'+(/pdf/.test(a.mime)?'📄':'🖼️')+'<b>'+esc(a.nome)+'</b></div>'}).join('')+'</div>'}
+function ligarListaAnexos(raiz,todos){raiz.querySelectorAll('[data-abre]').forEach(function(e){e.onclick=function(ev){ev.stopPropagation();var a=todos.filter(function(x){return x.id===e.dataset.abre})[0];a&&abrirAnexo(a)}})}
+
+// ---------- utilidades ----------
+var fmt=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+function R(v){return fmt.format(Math.round((v||0)*100)/100)}
+function N(v,c){return (Math.round((v||0)*Math.pow(10,c||0))/Math.pow(10,c||0)).toLocaleString('pt-BR')}
+function M(v,m){if(!m||m==='BRL')return R(v);return SIMB[m]+' '+(Math.round(v*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function num(s){s=String(s==null?'':s).replace(/[R$\s\u00a0]/g,'');if(!s)return NaN;if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN}
+function numOu0(s){var n=num(s);return isNaN(n)?0:n}
+function br(v){return v||v===0?String(v).replace('.',','):''}
+function d2(n){return ('0'+n).slice(-2)}
+function hoje(){var d=new Date();return d.getFullYear()+'-'+d2(d.getMonth()+1)+'-'+d2(d.getDate())}
+function agoraHM(){var d=new Date();return d2(d.getHours())+':'+d2(d.getMinutes())}
+function dt(s){if(!s)return '';var p=s.split('-');return p[2]+'/'+p[1]}
+function pd(s){var p=s.split('-');return new Date(+p[0],p[1]-1,+p[2])}
+function dtl(s){return pd(s).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'short'})}
+function dtc(s){return pd(s).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit'})}
+function dias(a,b){return Math.round((pd(b)-pd(a))/864e5)}
+function somaDia(s,n){var d=pd(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+d2(d.getMonth()+1)+'-'+d2(d.getDate())}
+function listaDias(v){var r=[],d=v.inicio;for(var i=0;i<400&&d<=v.fim;i++){r.push(d);d=somaDia(d,1)}return r}
+function quando(data,hora){if(!data)return null;var p=data.split('-'),h=(hora||'00:00').split(':');return new Date(+p[0],p[1]-1,+p[2],+h[0]||0,+h[1]||0)}
+function falta(ms){var h=Math.round(ms/36e5);if(h<1)return 'menos de 1 hora';if(h<48)return h+(h===1?' hora':' horas');var d=Math.round(h/24);return d+' dias'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function $(s,r){return (r||document).querySelector(s)}
+function toast(t){var o=$('.toast');o&&o.remove();var e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},2200)}
+function maps(end){return end?'<a class="lk" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(end)+'" target="_blank" rel="noopener">📍 '+esc(end)+'</a>':''}
+function dataPadrao(v){var h=hoje();return h>=v.inicio&&h<=v.fim?h:v.inicio}
+
+// ---------- contas ----------
+function contas(v){
+ var gs=gastosDe(v.id),p=P(),r={total:0,div:0,fora:0,pago:{},pagoDiv:{},cat:{}};
+ p.forEach(function(n){r.pago[n]=0;r.pagoDiv[n]=0});
+ gs.forEach(function(g){r.total+=g.valor;r.pago[g.quem]=(r.pago[g.quem]||0)+g.valor;r.cat[g.categoria]=(r.cat[g.categoria]||0)+g.valor;
+  if(g.divide){r.div+=g.valor;r.pagoDiv[g.quem]=(r.pagoDiv[g.quem]||0)+g.valor}else r.fora+=g.valor});
+ var d=v.divisao||{modo:'meio'},A=p[0],B=p[1],devA;
+ if(d.modo==='pct')devA=r.div*(d.pct==null?50:d.pct)/100;
+ else if(d.modo==='valor')devA=d.valorA||0;
+ else devA=r.div/2;
+ r.deve={};r.deve[A]=devA;r.deve[B]=r.div-devA;
+ r.aviso=d.modo==='valor'&&devA>r.div+0.004?'O valor combinado pro '+A+' é maior que o total dividido até agora.':'';
+ var s=Math.round(((r.pagoDiv[A]||0)-devA)*100)/100;
+ r.saldo=s;r.de=s>0?B:A;r.para=s>0?A:B;r.acerto=Math.abs(s);
+ return r}
+function textoDivisao(v){var d=v.divisao||{modo:'meio'},p=P();
+ if(d.modo==='pct')return p[0]+' '+N(d.pct,1)+'% · '+p[1]+' '+N(100-d.pct,1)+'%';
+ if(d.modo==='valor')return p[0]+' fica com '+R(d.valorA)+', '+p[1]+' com o resto';
+ return 'Meio a meio'}
+function pagoRef(id){return mem.gastos.filter(function(g){return g.ref_id===id}).reduce(function(s,g){return s+g.valor},0)}
+function totalAtiv(a){return numOu0(a.adultos)*numOu0(a.adulto_valor)+numOu0(a.criancas)*numOu0(a.crianca_valor)}
+function carro(v){var gs=gastosDe(v.id).filter(function(g){return g.categoria==='carro'}),real=gs.reduce(function(s,g){return s+g.valor},0);
+ var c=v.carro||{},prev=0;if(c.distancia&&c.consumo&&c.preco)prev=c.distancia/c.consumo*c.preco+(c.pedagios||0);else if(c.pedagios)prev=c.pedagios;
+ var ab=gs.filter(function(g){return g.subtipo==='Gasolina'&&g.km>0&&g.litros>0}).sort(function(a,b){return a.km-b.km}),kml=0,ckm=0;
+ if(ab.length>=2){var km=ab[ab.length-1].km-ab[0].km,lt=0,vl=0;ab.slice(1).forEach(function(g){lt+=g.litros;vl+=g.valor});if(km>0&&lt>0){kml=km/lt;ckm=vl/km}}
+ return {real:real,prev:prev,kml:kml,ckm:ckm,tem:real>0||prev>0}}
+function cafeIncluso(v,dia){return de('reservas',v.id).some(function(r){return r.tipo==='hotel'&&r.cafe&&r.checkin_data&&r.checkout_data&&dia>=r.checkin_data&&dia<r.checkout_data})}
+// eventos de reserva que caem num dia (pro roteiro e pro painel)
+function eventosReserva(v){var ev=[];
+ de('reservas',v.id).forEach(function(r){
+  if(r.tipo==='voo')(r.trechos||[]).forEach(function(t){if(t.data)ev.push({data:t.data,hora:t.saida||'',r:r,txt:'✈️ '+[t.numero,(t.origem||'')+' → '+(t.destino||'')].filter(Boolean).join(' · ')+(t.chegada?' (chega '+t.chegada+')':''),voo:t})});
+  if(r.tipo==='hotel'){if(r.checkin_data)ev.push({data:r.checkin_data,hora:r.checkin_hora||'',r:r,txt:'🏨 Check-in '+(r.nome||'hotel')});if(r.checkout_data)ev.push({data:r.checkout_data,hora:r.checkout_hora||'',r:r,txt:'🏨 Check-out '+(r.nome||'hotel')})}
+  if(r.tipo==='carro'){if(r.ret_data)ev.push({data:r.ret_data,hora:r.ret_hora||'',r:r,txt:'🚗 Retirada '+(r.empresa||'carro')+(r.ret_local?' · '+r.ret_local:'')});if(r.dev_data)ev.push({data:r.dev_data,hora:r.dev_hora||'',r:r,txt:'🚗 Devolução '+(r.empresa||'carro')})}
+  if(r.tipo==='outro'&&r.data)ev.push({data:r.data,hora:r.hora||'',r:r,txt:'📌 '+(r.titulo||'Reserva')})});
+ return ev}
+
+// ---------- navegação ----------
+var st={tela:'inicio',vid:null,aba:'resumo',filtro:'todos',dia:null};
+var ABAS=[['resumo','🏠','Resumo'],['gastos','🧾','Gastos'],['roteiro','🗓️','Roteiro'],['reservas','🎫','Reservas'],['mala','🧳','Mala']];
+function ir(tela,vid,aba){st.tela=tela;if(vid!==undefined&&vid!==st.vid){st.vid=vid;st.dia=null}if(aba)st.aba=aba;st.filtro='todos';render();window.scrollTo(0,0)}
+
+function render(){var a=$('#app');
+ if(REMOTO&&!sessao){
+  if(!pronto&&!jaEntrou()){a.innerHTML='<div class="login"><div class="logo">🧳</div><h1>Abrindo…</h1></div>';return}
+  if(pronto&&!jaEntrou()){if(!$('#login'))a.innerHTML=telaLogin(),ligarLogin();return}
+ }
+ if(st.tela==='inicio'){a.innerHTML=telaInicio();ligarInicio();return}
+ var v=viagem(st.vid);if(!v){ir('inicio');return}
+ var h='<header><button class="ib" data-a="voltar" aria-label="Voltar">‹</button><h1>'+esc(v.destino)+'</h1><button class="ib" data-a="editv" aria-label="Editar viagem">✎</button></header>';
+ h+='<p class="sub">'+dt(v.inicio)+' a '+dt(v.fim)+' · '+esc(textoDivisao(v))+'</p>';
+ if(st.aba==='resumo')h+='<div id="syncbox">'+textoSync()+'</div>';
+ h+=({resumo:telaResumo,gastos:telaGastos,fechamento:telaFechamento,roteiro:telaRoteiro,reservas:telaReservas,mala:telaMala}[st.aba]||telaResumo)(v);
+ h+='<nav><div class="in">'+ABAS.map(function(t){var on=st.aba===t[0]||(t[0]==='resumo'&&st.aba==='fechamento');return '<button data-aba="'+t[0]+'" class="'+(on?'on':'')+'"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'</div></nav>';
+ if(st.aba==='resumo'||st.aba==='gastos')h+='<button class="fab" data-a="novog">+ Gasto</button>';
+ if(st.aba==='roteiro')h+='<button class="fab" data-a="novat">+ Atividade</button>';
+ if(st.aba==='reservas')h+='<button class="fab" data-a="novres">+ Reserva</button>';
+ a.innerHTML=h;ligarViagem(v)}
+
+// ---------- telas ----------
+function telaInicio(){
+ var h='<header><h1>Minhas viagens</h1><button class="ib" data-a="config" aria-label="Ajustes">⚙</button></header>';
+ h+=REMOTO?'<div id="syncbox">'+textoSync()+'</div>':'<div class="demo">Modo demonstração: os dados ficam salvos só neste aparelho.</div>';
+ var vs=mem.viagens.slice().sort(function(a,b){return a.inicio<b.inicio?1:-1});
+ if(!vs.length)h+='<div class="empty"><div class="e">🧳</div><p>Nenhuma viagem ainda.<br>Crie a primeira pra começar a lançar os gastos.</p></div>';
+ vs.forEach(function(v){var c=contas(v),hj=hoje(),stt;
+  if(hj<v.inicio){var n=dias(hj,v.inicio);stt='Faltam '+n+(n===1?' dia':' dias')}else if(hj<=v.fim)stt='Em andamento';else stt=v.acerto?'Encerrada · acertada':'Encerrada';
+  h+='<div class="card vcard" data-v="'+esc(v.id)+'"><div class="row"><div style="min-width:0"><h3>'+esc(v.destino)+'</h3><div class="mu">'+dt(v.inicio)+' a '+dt(v.fim)+' · '+stt+'</div></div><div class="val">'+R(c.total)+'</div></div></div>'});
+ h+='<button class="btn" data-a="novav">+ Nova viagem</button>';
+ if(!mem.viagens.length&&!REMOTO)h+='<button class="btn sec" data-a="exemplo">Carregar viagem de exemplo</button>';
+ var enc=vs.filter(function(v){return contas(v).total>0});
+ if(enc.length>=2){h+='<div class="card" style="margin-top:16px"><div class="ct">Comparar viagens</div>';
+  enc.forEach(function(v){var t=contas(v).total,nd=dias(v.inicio,v.fim)+1;h+='<div class="row" style="padding:4px 0"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(v.destino)+' <span class="mu">'+v.inicio.slice(0,4)+'</span></span><span class="val">'+R(t)+'<br><span class="mu">'+R(t/nd)+'/dia</span></span></div>'});h+='</div>'}
+ h+='<p class="mu" style="text-align:center;margin-top:24px">Controle de Viagens v'+VERSAO+'</p>';
+ return h}
+
+function telaResumo(v){var c=contas(v),hj=hoje(),h='',agora=new Date();
+ var o=v.orcamento||0,rest=o-c.total,pc=o?Math.min(100,c.total/o*100):0;
+ if(hj<v.inicio){var n=dias(hj,v.inicio);h+='<div class="res"><span class="mu">Faltam</span><br><b>'+n+(n===1?' dia':' dias')+'</b></div>'}
+ else if(hj<=v.fim)h+='<div class="res"><span class="mu">Viagem em andamento</span><br><b>Dia '+(dias(v.inicio,hj)+1)+' de '+(dias(v.inicio,v.fim)+1)+'</b></div>';
+ // próximo voo / próxima atividade
+ var prox=eventosReserva(v).filter(function(e){return e.voo}).map(function(e){e.q=quando(e.data,e.hora);return e}).filter(function(e){return e.q&&e.q>agora}).sort(function(a,b){return a.q-b.q})[0];
+ if(prox){var hc=prox.r.checkin_h==null?48:prox.r.checkin_h,abre=new Date(prox.q.getTime()-hc*36e5);
+  h+='<div class="card" data-res="'+esc(prox.r.id)+'" style="cursor:pointer"><div class="ct">Próximo voo<span>'+dt(prox.data)+' '+esc(prox.hora)+'</span></div><b>'+esc(prox.txt.replace('✈️ ',''))+'</b>'+(prox.r.localizador?'<div class="mu">Localizador '+esc(prox.r.localizador)+'</div>':'')+
+   '<div style="margin-top:6px">'+(abre>agora?'<span class="tag">Check-in abre em '+falta(abre-agora)+'</span>':'<span class="tag ok">Check-in aberto</span>')+'</div></div>'}
+ var pa=de('atividades',v.id).filter(function(a){return a.data&&(a.data>hj||(a.data===hj&&(!a.hora||a.hora>=agoraHM())))&&a.status!=='feito'}).sort(function(a,b){return (a.data+(a.hora||'')).localeCompare(b.data+(b.hora||''))})[0];
+ if(pa)h+='<div class="card" data-at="'+esc(pa.id)+'" style="cursor:pointer"><div class="ct">Próximo no roteiro<span>'+dt(pa.data)+' '+esc(pa.hora||'')+'</span></div><b>'+(TA[pa.tipo]||TA.outro).e+' '+esc(pa.titulo)+'</b></div>';
+ h+='<div class="card"><div class="mu">Total gasto</div><div class="big">'+R(c.total)+'</div>';
+ if(o){h+='<div class="bar'+(rest<0?' over':'')+'"><i style="width:'+pc+'%"></i></div><div class="row" style="margin-top:8px"><span class="mu">Orçamento '+R(o)+'</span><b style="color:'+(rest<0?'var(--red)':'var(--pri)')+'">'+(rest<0?'Passou '+R(-rest):'Sobram '+R(rest))+'</b></div>'}
+ else h+='<div class="mu" style="margin-top:6px">Sem orçamento definido. Toque em ✎ pra colocar.</div>';
+ h+='</div>';
+ // alimentação do dia
+ if(v.alim_dia){var dref=hj>=v.inicio&&hj<=v.fim?hj:null;
+  var tot=gastosDe(v.id).filter(function(g){return g.categoria==='alimentacao'}).reduce(function(s,g){return s+g.valor},0),nd=dias(v.inicio,v.fim)+1;
+  h+='<div class="card"><div class="ct">Alimentação<span>orçamento '+R(v.alim_dia)+'/dia</span></div>';
+  if(dref){var hjv=gastosDe(v.id).filter(function(g){return g.categoria==='alimentacao'&&g.data===dref}).reduce(function(s,g){return s+g.valor},0);
+   h+='<div class="row"><span>Hoje</span><b style="color:'+(hjv>v.alim_dia?'var(--red)':'inherit')+'">'+R(hjv)+' de '+R(v.alim_dia)+'</b></div><div class="bar'+(hjv>v.alim_dia?' over':'')+'"><i style="width:'+Math.min(100,hjv/v.alim_dia*100)+'%"></i></div>'+(cafeIncluso(v,dref)?'<div class="mu" style="margin-top:6px">☕ Café da manhã incluso no hotel hoje</div>':'')}
+  h+='<div class="row" style="margin-top:8px"><span class="mu">Na viagem toda</span><span>'+R(tot)+' de '+R(v.alim_dia*nd)+'</span></div></div>'}
+ h+='<div class="card"><div class="ct">Quanto cada um pagou<button class="sb" data-aba="fechamento">Fechamento</button></div>';
+ P().forEach(function(n){h+='<div class="row" style="padding:3px 0"><span>'+esc(n)+'</span><b>'+R(c.pago[n])+'</b></div>'});
+ h+='</div>';
+ // carro
+ var cr=carro(v);
+ if(cr.tem){h+='<div class="card"><div class="ct">Carro</div><div class="stat">'+(cr.prev?'<div><span class="mu">Previsto</span><b>'+R(cr.prev)+'</b></div>':'')+'<div><span class="mu">Gasto até agora</span><b>'+R(cr.real)+'</b></div>'+
+  (cr.kml?'<div><span class="mu">Consumo</span><b>'+N(cr.kml,1)+' km/l</b></div><div><span class="mu">Custo por km</span><b>'+R(cr.ckm)+'</b></div>':'')+'</div>'+
+  (!cr.kml?'<div class="mu" style="margin-top:8px">Pra ver o consumo, coloque litros e km do painel em 2 abastecimentos ou mais (em Mais detalhes).</div>':'')+'</div>'}
+ // falta pagar
+ var fp=de('reservas',v.id).map(function(r){return {r:r,f:(r.valor_total||0)-pagoRef(r.id)}}).filter(function(x){return x.f>0.009});
+ if(fp.length){h+='<div class="card"><div class="ct">Falta pagar</div>';fp.forEach(function(x){h+='<div class="row" data-res="'+esc(x.r.id)+'" style="padding:4px 0;cursor:pointer"><span>'+TR[x.r.tipo].e+' '+esc(nomeRes(x.r))+'</span><b style="color:var(--amb)">'+R(x.f)+'</b></div>'});h+='</div>'}
+ var cs=Object.keys(c.cat).sort(function(a,b){return c.cat[b]-c.cat[a]});
+ if(cs.length){h+='<div class="card"><div class="ct">Por categoria</div>';cs.forEach(function(k){var cc=CAT[k]||CAT.outros;h+='<div class="row" style="padding:4px 0"><span>'+cc.e+' '+cc.n+'</span><span class="val">'+R(c.cat[k])+'</span></div>'});h+='</div>'}
+ // lugares que vocês voltariam
+ var vt=voltariam(v);if(vt.length){h+='<div class="card"><div class="ct">⭐ Vocês voltariam</div>';vt.slice(0,8).forEach(function(x){h+='<div style="padding:3px 0">'+esc(x.n)+' <span class="mu">'+esc(x.o)+'</span></div>'});h+='</div>'}
+ var ult=gastosDe(v.id).sort(ordG).slice(0,3);
+ if(ult.length){h+='<div class="card"><div class="ct">Últimos gastos<button class="sb" data-aba="gastos">Ver todos</button></div>';ult.forEach(function(g){h+=itemG(g)});h+='</div>'}
+ else h+='<div class="empty"><div class="e">🧾</div><p>Nenhum gasto ainda. Toque em <b>+ Gasto</b>.</p></div>';
+ return h}
+function voltariam(v){var dest=(v.destino||'').trim().toLowerCase(),ids=mem.viagens.filter(function(x){return (x.destino||'').trim().toLowerCase()===dest}).map(function(x){return x.id}),r=[],vis={};
+ mem.gastos.forEach(function(g){if(g.voltaria&&ids.indexOf(g.viagem_id)>=0){var n=g.descricao||g.subtipo||'Lugar';if(!vis[n.toLowerCase()]){vis[n.toLowerCase()]=1;r.push({n:n,o:g.viagem_id===v.id?'esta viagem':'viagem de '+(viagem(g.viagem_id)||{}).inicio.slice(0,4)})}}});
+ mem.atividades.forEach(function(a){if(a.voltaria&&ids.indexOf(a.viagem_id)>=0&&!vis[(a.titulo||'').toLowerCase()]){vis[(a.titulo||'').toLowerCase()]=1;r.push({n:a.titulo,o:a.viagem_id===v.id?'esta viagem':'viagem de '+(viagem(a.viagem_id)||{}).inicio.slice(0,4)})}});
+ return r}
+function ordG(a,b){return a.data===b.data?((a.criado||'')<(b.criado||'')?1:-1):(a.data<b.data?1:-1)}
+function itemG(g){var c=CAT[g.categoria]||CAT.outros,ex=g.moeda&&g.moeda!=='BRL'?' · '+M(g.valor_orig,g.moeda):'';
+ return '<div class="item" data-g="'+esc(g.id)+'"><div class="emo">'+c.e+'</div><div class="t"><b>'+esc(g.descricao||g.subtipo||c.n)+(g.voltaria?' ⭐':'')+(g.anexos&&g.anexos.length?' 📎':'')+'</b><span class="mu">'+esc(g.quem)+' · '+dt(g.data)+ex+(g.divide?'':'<span class="tag">fora da divisão</span>')+'</span></div><div class="val">'+R(g.valor)+'</div></div>'}
+
+function telaGastos(v){var gs=gastosDe(v.id).sort(ordG),h='';
+ var usadas=CATS.filter(function(c){return gs.some(function(g){return g.categoria===c.id})});
+ if(usadas.length>1){h+='<div class="hs"><button data-f="todos" class="'+(st.filtro==='todos'?'on':'')+'">Todos</button>';usadas.forEach(function(c){h+='<button data-f="'+c.id+'" class="'+(st.filtro===c.id?'on':'')+'">'+c.e+' '+c.n+'</button>'});h+='</div>'}
+ if(st.filtro!=='todos')gs=gs.filter(function(g){return g.categoria===st.filtro});
+ if(!gs.length)return h+'<div class="empty"><div class="e">🧾</div><p>Nenhum gasto ainda. Toque em <b>+ Gasto</b>.</p></div>';
+ var tot=gs.reduce(function(s,g){return s+g.valor},0);
+ h+='<div class="row" style="padding:0 2px 4px"><span class="mu">'+gs.length+(gs.length===1?' gasto':' gastos')+'</span><b>'+R(tot)+'</b></div>';
+ var dia=null;h+='<div class="card" style="padding-top:2px">';
+ gs.forEach(function(g){if(g.data!==dia){dia=g.data;h+='<div class="day">'+dtl(g.data)+'</div>'}h+=itemG(g)});
+ return h+'</div>'}
+
+function telaFechamento(v){var c=contas(v),p=P(),h='<div class="hs"><button data-aba="resumo">‹ Voltar ao resumo</button></div>';
+ h+='<div class="card"><div class="mu">Total que entra na divisão</div><div class="big">'+R(c.div)+'</div>';
+ if(c.fora)h+='<div class="mu" style="margin-top:4px">Fora da divisão: '+R(c.fora)+' (fica com quem pagou)</div>';
+ h+='</div><div class="card"><div class="ct">Como dividir<button class="sb" data-a="editdiv">Mudar</button></div><div style="font-weight:600">'+esc(textoDivisao(v))+'</div></div>';
+ if(c.aviso)h+='<div class="demo">'+esc(c.aviso)+'</div>';
+ h+='<div class="card">';
+ p.forEach(function(n){h+='<div style="padding:6px 0"><b>'+esc(n)+'</b><div class="row mu"><span>Deveria pagar</span><span>'+R(c.deve[n])+'</span></div><div class="row mu"><span>Pagou</span><span>'+R(c.pagoDiv[n])+'</span></div></div>'});
+ h+='</div>';
+ if(!c.div)h+='<div class="res"><b>Ainda não tem gastos pra dividir.</b></div>';
+ else if(c.acerto<0.01)h+='<div class="res"><b>Tudo certo, ninguém deve nada.</b></div>';
+ else h+='<div class="res"><span class="mu">Acerto</span><br><b>'+esc(c.de)+' passa '+R(c.acerto)+' pra '+esc(c.para)+'</b></div>';
+ if(v.acerto)h+='<div class="card"><b>✅ Acertado em '+dt(v.acerto.data)+'</b><div class="mu">'+esc(v.acerto.texto)+'</div><button class="btn sec" style="margin-top:10px" data-a="desacertar">Desfazer acerto</button></div>';
+ else if(c.div&&c.acerto>=0.01)h+='<button class="btn" data-a="acertar">Marcar como acertado</button>';
+ var cs=Object.keys(c.cat).sort(function(a,b){return c.cat[b]-c.cat[a]});
+ if(cs.length){h+='<div class="card" style="margin-top:12px"><div class="ct">Por categoria</div>';cs.forEach(function(k){var cc=CAT[k]||CAT.outros;h+='<div class="row" style="padding:3px 0"><span>'+cc.e+' '+cc.n+'</span><span class="val">'+R(c.cat[k])+' <span class="mu">'+N(c.cat[k]/c.total*100,0)+'%</span></span></div>'});h+='</div>'}
+ h+='<div class="card"><div class="ct">Quanto cada um pagou (tudo)</div>';p.forEach(function(n){h+='<div class="row" style="padding:3px 0"><span>'+esc(n)+'</span><span class="val">'+R(c.pago[n])+'</span></div>'});h+='</div>';
+ h+='<button class="btn sec" data-a="pdf" style="margin-top:4px">📄 Gerar PDF da viagem</button>';
+ return h}
+
+function nomeRes(r){if(r.tipo==='voo')return (r.companhia||'Voo')+(r.trechos&&r.trechos[0]?' '+(r.trechos[0].origem||'')+' → '+(r.trechos[r.trechos.length-1].destino||''):'');if(r.tipo==='hotel')return r.nome||'Hotel';if(r.tipo==='carro')return 'Carro '+(r.empresa||'');return r.titulo||'Reserva'}
+function dataRes(r){if(r.tipo==='voo')return r.trechos&&r.trechos[0]?r.trechos[0].data||'':'';if(r.tipo==='hotel')return r.checkin_data||'';if(r.tipo==='carro')return r.ret_data||'';return r.data||''}
+function telaReservas(v){var rs=de('reservas',v.id).sort(function(a,b){return (dataRes(a)||'9').localeCompare(dataRes(b)||'9')}),h='';
+ if(!rs.length)return '<div class="empty"><div class="e">🎫</div><p>Nenhuma reserva ainda.<br>Voos, hotel e aluguel de carro ficam aqui. Toque em <b>+ Reserva</b>.</p></div>';
+ rs.forEach(function(r){var pg=pagoRef(r.id),f=(r.valor_total||0)-pg,l='';
+  if(r.tipo==='voo')(r.trechos||[]).forEach(function(t){l+='<div class="mu">'+dt(t.data)+' · '+esc([t.numero,(t.origem||'?')+' '+(t.saida||'')+' → '+(t.destino||'?')+' '+(t.chegada||'')].filter(Boolean).join(' · '))+'</div>'});
+  if(r.tipo==='voo'&&r.localizador)l+='<div class="mu">Localizador '+esc(r.localizador)+(r.passageiros&&r.passageiros.length?' · '+r.passageiros.length+' passageiros':'')+'</div>';
+  if(r.tipo==='hotel')l+='<div class="mu">'+dt(r.checkin_data)+' '+esc(r.checkin_hora||'')+' a '+dt(r.checkout_data)+' '+esc(r.checkout_hora||'')+(r.cafe?' · café incluso':'')+'</div>'+(r.codigo?'<div class="mu">Cód. '+esc(r.codigo)+(r.por_onde?' · '+esc(r.por_onde):'')+'</div>':'');
+  if(r.tipo==='carro')l+='<div class="mu">'+dt(r.ret_data)+' '+esc(r.ret_hora||'')+' a '+dt(r.dev_data)+' '+esc(r.dev_hora||'')+(r.ret_local?' · '+esc(r.ret_local):'')+'</div>';
+  if(r.tipo==='outro')l+='<div class="mu">'+dt(r.data)+' '+esc(r.hora||'')+(r.local?' · '+esc(r.local):'')+'</div>';
+  h+='<div class="card" data-res="'+esc(r.id)+'" style="cursor:pointer"><div class="row"><b>'+TR[r.tipo].e+' '+esc(nomeRes(r))+'</b>'+(r.valor_total?(f>0.009?'<span class="tag">falta '+R(f)+'</span>':'<span class="tag ok">pago</span>'):'')+'</div>'+l+listaAnexos(r.anexos)+'</div>'});
+ return h}
+
+function telaRoteiro(v){var ds=listaDias(v),hj=hoje();if(!st.dia||ds.indexOf(st.dia)<0)st.dia=ds.indexOf(hj)>=0?hj:ds[0];
+ var h='<div class="hs" id="dias">'+ds.map(function(d){return '<button data-dia="'+d+'" class="'+(d===st.dia?'on':'')+'">'+dtc(d)+'</button>'}).join('')+'</div>';
+ h+='<div class="day" style="margin-top:4px">'+dtl(st.dia)+'</div>';
+ var itens=de('atividades',v.id).filter(function(a){return a.data===st.dia}).map(function(a){return {hora:a.hora||'',a:a}});
+ eventosReserva(v).filter(function(e){return e.data===st.dia}).forEach(function(e){itens.push({hora:e.hora,e:e})});
+ itens.sort(function(x,y){return (x.hora||'99').localeCompare(y.hora||'99')});
+ if(!itens.length)h+='<div class="empty" style="padding:16px"><p>Nada marcado pra esse dia.</p></div>';
+ itens.forEach(function(it){if(it.e){h+='<div class="ev res2" data-res="'+esc(it.e.r.id)+'"><div class="h">'+(it.hora?esc(it.hora)+' ':'')+esc(it.e.txt)+'</div></div>';return}
+  h+=itemAt(it.a)});
+ var ideias=de('atividades',v.id).filter(function(a){return !a.data});
+ h+='<div class="day" style="margin-top:22px;text-transform:none">Ideias sem data</div>';
+ if(!ideias.length)h+='<p class="mu">Passeios que vocês querem fazer mas ainda sem dia. Crie uma atividade sem data que ela aparece aqui.</p>';
+ ideias.forEach(function(a){h+=itemAt(a,true)});
+ return h}
+function itemAt(a,ideia){var t=TA[a.tipo]||TA.outro,tot=totalAtiv(a),stx={ideia:'<span class="tag">ideia</span>',comprado:'<span class="tag ok">comprado</span>',feito:'<span class="tag pri">feito</span>'}[a.status||'ideia'];
+ return '<div class="ev" data-at="'+esc(a.id)+'"><div class="row"><span class="h">'+(a.hora&&!ideia?esc(a.hora)+' ':'')+t.e+' '+esc(a.titulo)+(a.voltaria?' ⭐':'')+'</span>'+stx+'</div>'+
+  '<div class="mu">'+[a.duracao,a.quem&&a.quem.length&&a.quem.length<PES().length?a.quem.join(', '):(a.quem&&a.quem.length?'todos':''),tot?R(tot):''].filter(Boolean).map(esc).join(' · ')+'</div>'+
+  (a.local?'<div class="mu">📍 '+esc(a.local)+'</div>':'')+(a.notas?'<div class="mu">'+esc(a.notas)+'</div>':'')+(ideia?'<div style="margin-top:6px"><button class="sb" data-agendar="'+esc(a.id)+'">Escolher dia</button></div>':'')+listaAnexos(a.anexos)+'</div>'}
+
+function telaMala(v){var its=de('mala',v.id).sort(function(a,b){return (a.feito?1:0)-(b.feito?1:0)||(a.criado||'').localeCompare(b.criado||'')}),ok=its.filter(function(i){return i.feito}).length,h='';
+ h+='<div class="add"><input class="in1" id="novoitem" placeholder="Adicionar item" autocomplete="off"><button class="btn" data-a="additem">+</button></div>';
+ if(its.length)h+='<div class="row" style="padding:0 2px 6px"><span class="mu">'+ok+' de '+its.length+' na mala</span>'+(ok?'<button class="sb" data-a="desmarcar">Desmarcar tudo</button>':'')+'</div>';
+ if(!its.length)h+='<div class="empty"><div class="e">🧳</div><p>Lista vazia. Adicione itens ou use um modelo pronto.</p></div>';
+ else{h+='<div class="card" style="padding:2px 12px">';its.forEach(function(i){h+='<div class="chk'+(i.feito?' ok':'')+'"><input type="checkbox" data-ck="'+esc(i.id)+'"'+(i.feito?' checked':'')+' aria-label="Na mala"><div class="t">'+esc(i.texto)+'</div><button class="x" data-rmi="'+esc(i.id)+'" aria-label="Remover">×</button></div>'});h+='</div>'}
+ h+='<div class="tc" style="margin-top:6px"><button class="btn sec" data-a="usarmodelo">Usar modelo</button>'+(its.length?'<button class="btn sec" data-a="salvarmodelo">Salvar como modelo</button>':'')+'</div>';
+ return h}
+
+// ---------- formulários ----------
+function chips(nome,opts,sel){return '<div class="chips">'+opts.map(function(o){return '<label><input type="radio" name="'+nome+'" value="'+esc(o[0])+'"'+(o[0]===sel?' checked':'')+'><span>'+o[1]+'</span></label>'}).join('')+'</div>'}
+function chipsM(nome,opts,sel){sel=sel||[];return '<div class="chips">'+opts.map(function(o){return '<label><input type="checkbox" name="'+nome+'" value="'+esc(o)+'"'+(sel.indexOf(o)>=0?' checked':'')+'><span>'+esc(o)+'</span></label>'}).join('')+'</div>'}
+function campo(rot,nome,valor,extra){return '<label class="f"><span>'+rot+'</span><input class="in1" name="'+nome+'" value="'+esc(valor==null?'':valor)+'" '+(extra||'')+'></label>'}
+function cnum(rot,nome,valor,ph){return campo(rot,nome,br(valor),'inputmode="decimal" autocomplete="off" placeholder="'+(ph||'')+'"')}
+function cdata(rot,nome,valor){return campo(rot,nome,valor,'type="date"')}
+function chora(rot,nome,valor){return campo(rot,nome,valor,'type="time"')}
+function abrir(html,onlig){fechar();var s=document.createElement('div');s.className='sheet';s.innerHTML='<div class="pn">'+html+'</div>';s.addEventListener('click',function(e){if(e.target===s)fechar()});document.body.appendChild(s);document.body.style.overflow='hidden';onlig(s)}
+var sujo=false;
+function fechar(){var s=$('.sheet:not(.ov)');if(s)s.remove();if(!$('.sheet'))document.body.style.overflow='';if(sujo){sujo=false;render()}}
+function erro(s,t){var e=$('.err',s);if(!e)return toast(t);e.textContent=t;e.style.display=t?'block':'none';if(t)e.scrollIntoView({block:'center',behavior:'smooth'})}
+function val(s,n){var e=s.querySelector('[name="'+n+'"]:checked')||s.querySelector('[name="'+n+'"]');return e?(e.type==='checkbox'?e.checked:e.value):''}
+function txt(s,n){return String(val(s,n)||'').trim()}
+function vals(s,n){return Array.prototype.map.call(s.querySelectorAll('[name="'+n+'"]:checked'),function(e){return e.value})}
+function confirmar(btn,t,fn){if(btn.dataset.ok){fn();return}btn.dataset.ok=1;var o=btn.textContent;btn.textContent=t;setTimeout(function(){if(btn.isConnected){btn.textContent=o;delete btn.dataset.ok}},3000)}
+function limparErro(s){s.addEventListener('input',function(){erro(s,'')});s.addEventListener('change',function(){erro(s,'')})}
+function rodape(novo,txtDel){return '<p class="err"></p><button class="btn" data-s="1">Salvar</button>'+(novo?'':'<button class="btn dan" data-del="1">'+(txtDel||'Excluir')+'</button>')+'<button class="btn sec" data-x="1">Cancelar</button>'}
+
+var ultCot={};try{ultCot=JSON.parse(localStorage.getItem('cv_cotacoes')||'{}')}catch(e){}
+function formGasto(v,g,pre){var novo=!g,ult=gastosDe(v.id).sort(ordG)[0];
+ g=g||Object.assign({categoria:'',quem:ult?ult.quem:P()[0],divide:true,data:dataPadrao(v),moeda:'BRL'},pre||{});
+ var ref=g.ref_id?(achar('reservas',g.ref_id)||achar('atividades',g.ref_id)):null;
+ var estr=g.moeda&&g.moeda!=='BRL';
+ var h='<h2>'+(novo?'Novo gasto':'Editar gasto')+'</h2>';
+ if(ref)h+='<div class="demo">Pagamento de: '+esc(ref.titulo||nomeRes(ref))+'</div>';
+ h+='<label class="f"><span data-rv>'+(estr?'Valor em '+g.moeda:'Valor')+'</span><input class="in1 money" name="valor" inputmode="decimal" placeholder="0,00" autocomplete="off" value="'+(novo&&!g.valor?'':br(estr?g.valor_orig:g.valor))+'"></label>';
+ h+='<div data-moeda style="'+(estr?'':'display:none')+'"><div class="tc"><label class="f"><span>Moeda</span><select class="in1" name="moeda">'+MOEDAS.map(function(m){return '<option value="'+m[0]+'"'+(m[0]===(g.moeda||'BRL')?' selected':'')+'>'+m[0]+' ('+m[1]+')</option>'}).join('')+'</select></label>'+cnum('Cotação (R$ por 1)','cotacao',g.cotacao||'','5,40')+'</div><p class="mu" data-conv style="margin:-6px 0 12px"></p></div>';
+ if(!estr)h+='<p style="margin:-8px 0 12px;text-align:right"><button type="button" class="sb" data-om>Outra moeda</button></p>';
+ h+='<div class="f"><span>Categoria</span>'+chips('categoria',CATS.map(function(c){return [c.id,c.e+' '+c.n]}),g.categoria)+'</div>';
+ h+='<div data-sub></div>';
+ h+='<div class="f"><span>Quem pagou</span>'+chips('quem',P().map(function(n){return [n,esc(n)]}),g.quem)+'</div>';
+ h+='<label class="sw"><span>Entra na divisão</span><input type="checkbox" name="divide"'+(g.divide?' checked':'')+'></label>';
+ h+=campo('Descrição (opcional)','descricao',g.descricao,'placeholder="Ex.: jantar, pedágio Palhoça"');
+ h+=cdata('Data','data',g.data);
+ h+='<details class="mais"'+(g.litros||g.km||g.taxa||g.voltaria||(g.anexos&&g.anexos.length)||g.notas?' open':'')+'><summary>Mais detalhes</summary><div class="dc">';
+ h+='<div data-xcarro><div class="tc">'+cnum('Litros','litros',g.litros)+cnum('Km do painel','km',g.km)+'</div><p class="mu" style="margin:-6px 0 12px">Com litros e km em 2 abastecimentos, o app calcula o consumo.</p></div>';
+ h+='<div data-xalim>'+cnum('Taxa de serviço / gorjeta','taxa',g.taxa,'R$ 0,00')+campo('Endereço (opcional)','endereco',g.endereco,'placeholder="Pra abrir no mapa depois"')+'<label class="sw"><span>⭐ Voltaria nesse lugar</span><input type="checkbox" name="voltaria"'+(g.voltaria?' checked':'')+'></label><p class="mu" data-cafe style="display:none;margin:-6px 0 12px">☕ Lembrete: café da manhã incluso no hotel nesse dia.</p></div>';
+ h+=blocoAnexos(g.anexos,'Comprovante');
+ h+='<label class="f"><span>Anotações</span><textarea class="in1" name="notas">'+esc(g.notas||'')+'</textarea></label></div></details>';
+ h+='<p class="err"></p><button class="btn" data-s="1">Salvar</button>';
+ h+=novo&&!ref?'<button class="btn sec" data-s="2">Salvar e lançar outro</button>':'';
+ h+=novo?'':'<button class="btn dan" data-del="1">Excluir gasto</button>';
+ h+='<button class="btn sec" data-x="1">Cancelar</button>';
+ abrir(h,function(s){
+  var pegaAnexos=ligarAnexos(s,g.anexos,v.id);
+  if(novo&&!pre)setTimeout(function(){var i=$('[name=valor]',s);i&&i.focus()},60);
+  function sub(){var c=val(s,'categoria'),cc=CAT[c],box=$('[data-sub]',s),atual=box.querySelector(':checked');atual=atual?atual.value:g.subtipo;
+   box.innerHTML=cc&&cc.t?'<div class="f"><span>Tipo</span>'+chips('subtipo',cc.t.map(function(t){return [t,t]}),atual)+'</div>':'';
+   var sb2=val(s,'subtipo');$('[data-xcarro]',s).style.display=c==='carro'&&(!sb2||sb2==='Gasolina')?'':'none';$('[data-xalim]',s).style.display=c==='alimentacao'?'':'none';
+   $('[data-cafe]',s).style.display=c==='alimentacao'&&sb2==='Café da manhã'&&cafeIncluso(v,val(s,'data'))?'':'none'}
+  s.addEventListener('change',function(e){if(e.target.name==='categoria'||e.target.name==='subtipo'||e.target.name==='data')sub();if(e.target.name==='moeda')conv()});
+  sub();
+  function conv(){var m=val(s,'moeda');if(m!=='BRL'&&!txt(s,'cotacao')&&ultCot[m])$('[name=cotacao]',s).value=br(ultCot[m]);
+   $('[data-rv]',s).textContent=m==='BRL'?'Valor':'Valor em '+m;var vv=num(val(s,'valor')),ct=num(val(s,'cotacao'));$('[data-conv]',s).textContent=m!=='BRL'&&vv>0&&ct>0?'= '+R(vv*ct)+' em reais':''}
+  s.addEventListener('input',function(e){if(e.target.name==='valor'||e.target.name==='cotacao')conv()});conv();
+  var om=$('[data-om]',s);om&&(om.onclick=function(){$('[data-moeda]',s).style.display='';om.parentNode.remove();var sl=$('[name=moeda]',s);sl.value='USD';conv();sl.focus()});
+  $('[data-x]',s).onclick=fechar;
+  if(!novo)$('[data-del]',s).onclick=function(){confirmar(this,'Toque de novo pra excluir',function(){excluir('gastos',g.id);fechar();render();toast('Gasto excluído')})};
+  limparErro(s);
+  s.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){
+   var bruto=num(val(s,'valor')),cat=val(s,'categoria'),quem=val(s,'quem'),moeda=val(s,'moeda')||'BRL',cot=1;
+   if(!(bruto>0)){erro(s,'Coloque o valor do gasto.');return}
+   if(moeda!=='BRL'){cot=num(val(s,'cotacao'));if(!(cot>0)){erro(s,'Coloque a cotação da moeda (quantos reais vale 1 '+moeda+').');return}}
+   if(!cat){erro(s,'Escolha a categoria.');return}
+   if(!quem){erro(s,'Escolha quem pagou.');return}
+   var o=Object.assign({},g,{id:g.id||uid(),viagem_id:v.id,valor:Math.round(bruto*cot*100)/100,categoria:cat,subtipo:CAT[cat].t?(val(s,'subtipo')||''):'',quem:quem,divide:val(s,'divide'),descricao:txt(s,'descricao'),data:val(s,'data')||hoje(),criado:g.criado||new Date().toISOString(),notas:txt(s,'notas')});
+   if(moeda!=='BRL'){o.moeda=moeda;o.valor_orig=Math.round(bruto*100)/100;o.cotacao=cot;ultCot[moeda]=cot;try{localStorage.setItem('cv_cotacoes',JSON.stringify(ultCot))}catch(e){}}else{delete o.moeda;delete o.valor_orig;delete o.cotacao}
+   ['litros','km','taxa','endereco','voltaria'].forEach(function(k){delete o[k]});
+   if(cat==='carro'&&o.subtipo==='Gasolina'){var l=num(val(s,'litros')),k=num(val(s,'km'));if(l>0)o.litros=l;if(k>0)o.km=k}
+   if(cat==='alimentacao'){var tx=num(val(s,'taxa'));if(tx>0)o.taxa=tx;if(txt(s,'endereco'))o.endereco=txt(s,'endereco');if(val(s,'voltaria'))o.voltaria=true}
+   o.anexos=pegaAnexos();if(!o.anexos.length)delete o.anexos;
+   salvar('gastos',o);
+   var at=o.ref_id&&achar('atividades',o.ref_id);if(at&&(at.status||'ideia')==='ideia'){at.status='comprado';salvar('atividades',at)}
+   render();
+   if(b.dataset.s==='2'){toast('Salvo! Pode lançar o próximo');formGasto(v,null,{data:o.data,quem:o.quem,categoria:o.categoria,subtipo:o.subtipo,divide:o.divide});}
+   else{fechar();toast(novo?'Gasto lançado':'Gasto atualizado')}
+  }});
+ })}
+
+function camposDivisao(d){var p=P();d=d||{modo:'meio'};
+ return '<div class="f"><span>Divisão combinada</span>'+chips('modo',[['meio','Meio a meio'],['pct','Porcentagem'],['valor','Valor combinado']],d.modo)+'</div>'+
+ '<div data-m="pct">'+cnum('% do '+esc(p[0])+' (o resto fica com '+esc(p[1])+')','pct',d.pct==null?50:d.pct)+'</div>'+
+ '<div data-m="valor">'+cnum('Quanto o '+esc(p[0])+' fica (o resto é da '+esc(p[1])+')','valorA',d.valorA,'R$ 0,00')+'</div>'}
+function ligarDivisao(s){function up(){var m=val(s,'modo');s.querySelectorAll('[data-m]').forEach(function(e){e.style.display=e.dataset.m===m?'':'none'})}s.querySelectorAll('[name=modo]').forEach(function(r){r.addEventListener('change',up)});up()}
+function lerDivisao(s){var m=val(s,'modo')||'meio',d={modo:m};
+ if(m==='pct'){var p=num(val(s,'pct'));if(!(p>=0&&p<=100))return 'A porcentagem tem que ser de 0 a 100.';d.pct=Math.round(p*10)/10}
+ if(m==='valor'){var a=num(val(s,'valorA'));if(!(a>=0))return 'Coloque o valor combinado.';d.valorA=Math.round(a*100)/100}
+ return d}
+
+function formViagem(v){var novo=!v;v=v||{destino:'',inicio:'',fim:'',orcamento:'',divisao:{modo:'meio'},pessoas:PES().slice()};var c=v.carro||{};
+ var h='<h2>'+(novo?'Nova viagem':'Editar viagem')+'</h2>';
+ h+=campo('Destino','destino',v.destino,'placeholder="Ex.: Florianópolis"');
+ h+='<div class="tc">'+cdata('Ida','inicio',v.inicio)+cdata('Volta','fim',v.fim)+'</div>';
+ h+=cnum('Orçamento total (opcional)','orcamento',v.orcamento||'','R$ 0,00');
+ h+=camposDivisao(v.divisao);
+ h+='<details class="mais"'+(v.alim_dia||c.distancia?' open':'')+'><summary>Mais detalhes</summary><div class="dc">';
+ h+='<div class="f"><span>Quem vai</span>'+chipsM('pessoas',PES(),v.pessoas||PES())+'</div>';
+ h+=cnum('Orçamento de alimentação por dia','alim_dia',v.alim_dia||'','R$ 0,00');
+ h+='<div class="f"><span>Estimativa do carro (opcional)</span></div><div class="tc">'+cnum('Distância total (km)','distancia',c.distancia)+cnum('Consumo (km/l)','consumo',c.consumo)+'</div><div class="tc">'+cnum('Preço do litro','preco',c.preco,'R$')+cnum('Pedágios previstos','pedagios',c.pedagios,'R$')+'</div><p class="mu" data-prev style="margin:-6px 0 12px"></p>';
+ h+='</div></details>';
+ h+=rodape(novo,'Excluir viagem');
+ abrir(h,function(s){ligarDivisao(s);$('[data-x]',s).onclick=fechar;limparErro(s);
+  function prev(){var d=num(val(s,'distancia')),k=num(val(s,'consumo')),p=num(val(s,'preco')),pd2=numOu0(val(s,'pedagios'));$('[data-prev]',s).textContent=d>0&&k>0&&p>0?'Previsto: '+R(d/k*p+pd2)+' ('+N(d/k,0)+' litros)':''}
+  s.addEventListener('input',prev);prev();
+  if(!novo)$('[data-del]',s).onclick=function(){confirmar(this,'Apaga a viagem e tudo dela. Toque de novo',function(){excluir('viagens',v.id);fechar();ir('inicio');toast('Viagem excluída')})};
+  $('[data-s]',s).onclick=function(){
+   var dest=txt(s,'destino'),i=val(s,'inicio'),f=val(s,'fim'),o=val(s,'orcamento');
+   if(!dest){erro(s,'Coloque o destino.');return}
+   if(!i||!f){erro(s,'Coloque as datas de ida e volta.');return}
+   if(f<i){erro(s,'A volta tem que ser depois da ida.');return}
+   var orc=o?num(o):0;if(o&&!(orc>=0)){erro(s,'Orçamento inválido.');return}
+   var d=lerDivisao(s);if(typeof d==='string'){erro(s,d);return}
+   var nv=Object.assign({},v,{id:v.id||uid(),destino:dest,inicio:i,fim:f,orcamento:Math.round((orc||0)*100)/100,divisao:d,acerto:v.acerto||null,criado:v.criado||new Date().toISOString(),pessoas:vals(s,'pessoas')});
+   var ad=numOu0(val(s,'alim_dia'));if(ad>0)nv.alim_dia=ad;else delete nv.alim_dia;
+   var car={distancia:numOu0(val(s,'distancia')),consumo:numOu0(val(s,'consumo')),preco:numOu0(val(s,'preco')),pedagios:numOu0(val(s,'pedagios'))};
+   if(car.distancia||car.pedagios)nv.carro=car;else delete nv.carro;
+   salvar('viagens',nv);fechar();if(novo)ir('viagem',nv.id,'resumo');else render();toast(novo?'Viagem criada':'Viagem atualizada')}})}
+
+function formDivisao(v){abrir('<h2>Divisão combinada</h2>'+camposDivisao(v.divisao)+'<p class="err"></p><button class="btn" data-s="1">Salvar</button><button class="btn sec" data-x="1">Cancelar</button>',function(s){ligarDivisao(s);$('[data-x]',s).onclick=fechar;
+ $('[data-s]',s).onclick=function(){var d=lerDivisao(s);if(typeof d==='string'){erro(s,d);return}v.divisao=d;v.acerto=null;salvar('viagens',v);fechar();render();toast('Divisão atualizada')}})}
+
+function formConfig(){var p=P();abrir('<h2>Ajustes</h2>'+campo('Quem paga as contas (1)','a',p[0])+campo('Quem paga as contas (2)','b',p[1])+campo('Quem viaja (separe por vírgula)','pes',PES().join(', '))+
+ '<p class="err"></p><button class="btn" data-s="1">Salvar</button><button class="btn sec" data-x="1">Cancelar</button>'+
+ (REMOTO&&jaEntrou()?'<p class="mu" style="margin:18px 0 8px">Conectado como '+esc(sessao&&sessao.user?sessao.user.email:localStorage.getItem('cv_logado'))+'</p>'+(pendentes()?'<p class="mu" style="color:var(--amb)">Atenção: tem '+pendentes()+' alteração(ões) que ainda não subiram. Se sair agora, elas se perdem.</p>':'')+'<button class="btn dan" data-sair="1">Sair da conta</button>':''),function(s){$('[data-x]',s).onclick=fechar;limparErro(s);
+ $('[data-s]',s).onclick=function(){var a=txt(s,'a'),b=txt(s,'b');if(!a||!b||a===b){erro(s,'Coloque dois nomes diferentes.');return}
+  var pes=txt(s,'pes').split(',').map(function(x){return x.trim()}).filter(Boolean);[a,b].forEach(function(n){if(pes.indexOf(n)<0)pes.unshift(n)});
+  var old=P().slice();mem.gastos.forEach(function(g){var nq=g.quem===old[0]?a:(g.quem===old[1]?b:null);if(nq&&nq!==g.quem){g.quem=nq;enfileirar(g.id,'gasto',g,false)}});
+  mem.config={pagadores:[a,b],pessoas:pes};salvarConfig();fechar();render();toast('Ajustes salvos')};
+ var sa=$('[data-sair]',s);sa&&(sa.onclick=function(){confirmar(sa,'Toque de novo pra sair',function(){marcarEntrou(null);sb&&sb.auth.signOut().catch(function(){});try{localStorage.removeItem(KEY)}catch(e){}mem=memNova();sessao=null;fechar();render()})})})}
+
+// reservas
+function formReserva(v,r,tipo){var novo=!r;r=r||{tipo:tipo,passageiros:(v.pessoas||PES()).slice(),hospedes:(v.pessoas||PES()).slice(),checkin_h:48,trechos:[{}]};tipo=r.tipo;
+ if(!tipo){abrir('<h2>Nova reserva</h2>'+TIPOS_RES.map(function(t){return '<button class="btn sec" data-t="'+t[0]+'">'+t[1]+' '+t[2]+'</button>'}).join('')+'<button class="btn sec" data-x="1" style="margin-top:18px">Cancelar</button>',function(s){$('[data-x]',s).onclick=fechar;s.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){formReserva(v,null,b.dataset.t)}})});return}
+ var h='<h2>'+TR[tipo].e+' '+(novo?'Nova reserva: ':'')+TR[tipo].n+'</h2>';
+ if(!novo){var pg=pagoRef(r.id),gs=mem.gastos.filter(function(g){return g.ref_id===r.id});
+  h+='<div class="card"><div class="ct">Pagamentos<button class="sb" data-pagar="1">+ Registrar pagamento</button></div>';
+  if(!gs.length)h+='<div class="mu">Nenhum pagamento lançado ainda.</div>';
+  gs.forEach(function(g){h+='<div class="row" style="padding:3px 0"><span>'+dt(g.data)+' · '+esc(g.quem)+'</span><b>'+R(g.valor)+'</b></div>'});
+  if(r.valor_total)h+='<div class="row" style="margin-top:6px;border-top:1px solid var(--ln);padding-top:6px"><span>'+(r.valor_total-pg>0.009?'Falta pagar':'Pago')+'</span><b style="color:'+(r.valor_total-pg>0.009?'var(--amb)':'var(--grn)')+'">'+R(Math.max(0,r.valor_total-pg))+'</b></div>';
+  h+='<p class="mu" style="margin:6px 0 0">Os pagamentos entram nos gastos e no fechamento.</p></div>'}
+ if(tipo==='voo'){
+  h+='<div class="tc">'+campo('Companhia','companhia',r.companhia,'placeholder="Gol, LATAM, Azul"')+campo('Localizador','localizador',r.localizador,'autocapitalize="characters"')+'</div>';
+  h+='<div class="f"><span>Trechos</span><div data-tr></div><button type="button" class="sb" data-addtr>+ Trecho (conexão ou volta)</button></div>';
+  h+='<div class="f"><span>Passageiros</span>'+chipsM('passageiros',PES(),r.passageiros)+'</div>';
+  h+='<div class="f"><span>Bagagem</span>'+chipsM('bagagem',['De mão','Despachada'],r.bagagem)+'</div>';
+  h+='<div class="tc">'+campo('Assentos','assento',r.assento,'placeholder="12A, 12B"')+cnum('Check-in abre (horas antes)','checkin_h',r.checkin_h==null?48:r.checkin_h)+'</div>';
+  h+='<div class="tc">'+cnum('Valor total','valor_total',r.valor_total,'R$ 0,00')+cnum('Milhas usadas','milhas',r.milhas)+'</div>'}
+ if(tipo==='hotel'){
+  h+=campo('Nome do hotel','nome',r.nome)+campo('Endereço','endereco',r.endereco)+campo('Telefone','telefone',r.telefone,'type="tel"');
+  h+='<div class="tc">'+cdata('Check-in','checkin_data',r.checkin_data||v.inicio)+chora('Hora','checkin_hora',r.checkin_hora||'14:00')+'</div>';
+  h+='<div class="tc">'+cdata('Check-out','checkout_data',r.checkout_data||v.fim)+chora('Hora','checkout_hora',r.checkout_hora||'11:00')+'</div>';
+  h+='<div class="f"><span>Reservado por</span>'+chips('por_onde',[['Booking','Booking'],['Airbnb','Airbnb'],['Direto','Direto no hotel'],['Outro','Outro']],r.por_onde)+'</div>';
+  h+='<div class="tc">'+campo('Código da reserva','codigo',r.codigo)+cnum('Valor total','valor_total',r.valor_total,'R$ 0,00')+'</div>';
+  h+='<label class="sw"><span>☕ Café da manhã incluso</span><input type="checkbox" name="cafe"'+(r.cafe?' checked':'')+'></label>';
+  h+='<div class="f"><span>Hóspedes</span>'+chipsM('hospedes',PES(),r.hospedes)+'</div>'}
+ if(tipo==='carro'){
+  h+='<div class="tc">'+campo('Locadora','empresa',r.empresa)+campo('Código','codigo',r.codigo)+'</div>';
+  h+=campo('Local de retirada','ret_local',r.ret_local)+'<div class="tc">'+cdata('Retirada','ret_data',r.ret_data||v.inicio)+chora('Hora','ret_hora',r.ret_hora)+'</div>';
+  h+=campo('Local de devolução','dev_local',r.dev_local)+'<div class="tc">'+cdata('Devolução','dev_data',r.dev_data||v.fim)+chora('Hora','dev_hora',r.dev_hora)+'</div>';
+  h+=cnum('Valor total','valor_total',r.valor_total,'R$ 0,00')}
+ if(tipo==='outro'){
+  h+=campo('O que é','titulo',r.titulo,'placeholder="Ex.: transfer, ingresso, ônibus"')+'<div class="tc">'+cdata('Data','data',r.data)+chora('Hora','hora',r.hora)+'</div>'+campo('Local','local',r.local)+'<div class="tc">'+campo('Código','codigo',r.codigo)+cnum('Valor total','valor_total',r.valor_total,'R$ 0,00')+'</div>'}
+ h+=blocoAnexos(r.anexos,tipo==='voo'?'Cartão de embarque / bilhete':'Voucher / comprovante');
+ h+='<label class="f"><span>Anotações</span><textarea class="in1" name="notas">'+esc(r.notas||'')+'</textarea></label>';
+ if(novo)h+='<label class="sw"><span>Já está pago? Lançar o valor total nos gastos</span><input type="checkbox" name="japago"></label><div data-jp style="display:none"><div class="f"><span>Quem pagou</span>'+chips('quem',P().map(function(n){return [n,esc(n)]}),P()[0])+'</div></div>';
+ h+=rodape(novo,'Excluir reserva e os pagamentos dela');
+ abrir(h,function(s){var pegaAnexos=ligarAnexos(s,r.anexos,v.id);$('[data-x]',s).onclick=fechar;limparErro(s);
+  if(tipo==='voo'){var trs=(r.trechos&&r.trechos.length?r.trechos:[{}]).map(function(t){return Object.assign({},t)});
+   function lerTr(){s.querySelectorAll('[data-ti]').forEach(function(b){var i=+b.dataset.ti;['numero','origem','destino','data','saida','chegada'].forEach(function(k){trs[i][k]=(b.querySelector('[name=t_'+k+']').value||'').trim()});trs[i].origem=trs[i].origem.toUpperCase();trs[i].destino=trs[i].destino.toUpperCase()})}
+   function desTr(){$('[data-tr]',s).innerHTML=trs.map(function(t,i){return '<div class="trecho" data-ti="'+i+'"><div class="tc">'+campo('Voo nº','t_numero',t.numero,'placeholder="G3 1452"')+campo('De','t_origem',t.origem,'placeholder="CGR" autocapitalize="characters"')+campo('Para','t_destino',t.destino,'placeholder="FLN" autocapitalize="characters"')+'</div><div class="tc">'+cdata('Data','t_data',t.data||(i===0?v.inicio:''))+chora('Sai','t_saida',t.saida)+chora('Chega','t_chegada',t.chegada)+'</div>'+(trs.length>1?'<p style="margin:-6px 0 10px;text-align:right"><button type="button" class="sb" data-rmt="'+i+'">Remover trecho</button></p>':'')+'</div>'}).join('');
+    s.querySelectorAll('[data-rmt]').forEach(function(b){b.onclick=function(){lerTr();trs.splice(+b.dataset.rmt,1);desTr()}})}
+   desTr();$('[data-addtr]',s).onclick=function(){lerTr();var u=trs[trs.length-1];trs.push({data:u.data,origem:u.destino});desTr()};r._lerTr=function(){lerTr();return trs}}
+  var jp=$('[name=japago]',s);jp&&jp.addEventListener('change',function(){$('[data-jp]',s).style.display=jp.checked?'':'none'});
+  var pb=$('[data-pagar]',s);pb&&(pb.onclick=function(){formPagamento(v,r)});
+  if(!novo)$('[data-del]',s).onclick=function(){confirmar(this,'Toque de novo pra excluir',function(){excluir('reservas',r.id);fechar();render();toast('Reserva excluída')})};
+  $('[data-s]',s).onclick=function(){
+   var o={id:r.id||uid(),viagem_id:v.id,tipo:tipo,criado:r.criado||new Date().toISOString(),notas:txt(s,'notas')},vt=num(val(s,'valor_total'));o.valor_total=vt>0?Math.round(vt*100)/100:0;
+   if(tipo==='voo'){o.companhia=txt(s,'companhia');o.localizador=txt(s,'localizador').toUpperCase();o.trechos=r._lerTr().filter(function(t){return t.numero||t.origem||t.destino||t.saida});o.passageiros=vals(s,'passageiros');o.bagagem=vals(s,'bagagem');o.assento=txt(s,'assento');var ch=num(val(s,'checkin_h'));o.checkin_h=ch>=0?ch:48;var mi=num(val(s,'milhas'));if(mi>0)o.milhas=mi;
+    if(!o.trechos.length||!o.trechos[0].data){erro(s,'Coloque pelo menos um trecho com a data.');return}}
+   if(tipo==='hotel'){['nome','endereco','telefone','checkin_data','checkin_hora','checkout_data','checkout_hora','codigo'].forEach(function(k){o[k]=txt(s,k)});o.por_onde=val(s,'por_onde');o.cafe=val(s,'cafe');o.hospedes=vals(s,'hospedes');
+    if(!o.nome){erro(s,'Coloque o nome do hotel.');return}if(o.checkout_data&&o.checkin_data&&o.checkout_data<o.checkin_data){erro(s,'O check-out tem que ser depois do check-in.');return}}
+   if(tipo==='carro'){['empresa','codigo','ret_local','ret_data','ret_hora','dev_local','dev_data','dev_hora'].forEach(function(k){o[k]=txt(s,k)});if(!o.empresa){erro(s,'Coloque a locadora.');return}}
+   if(tipo==='outro'){['titulo','data','hora','local','codigo'].forEach(function(k){o[k]=txt(s,k)});if(!o.titulo){erro(s,'Diga o que é a reserva.');return}}
+   o.anexos=pegaAnexos();if(!o.anexos.length)delete o.anexos;
+   salvar('reservas',o);
+   if(novo&&val(s,'japago')&&o.valor_total>0)salvar('gastos',{id:uid(),viagem_id:v.id,valor:o.valor_total,categoria:catRes(o),quem:val(s,'quem')||P()[0],divide:true,descricao:nomeRes(o),data:hoje()<v.inicio?hoje():dataPadrao(v),ref_id:o.id,criado:new Date().toISOString()});
+   fechar();render();toast(novo?'Reserva salva':'Reserva atualizada')}})}
+function catRes(r){return r.tipo==='hotel'?'hospedagem':(r.tipo==='voo'||r.tipo==='carro'?'transporte':'outros')}
+function formPagamento(v,ref){var ehAt=!!achar('atividades',ref.id);
+ var tot=ehAt?totalAtiv(ref):(ref.valor_total||0),f=Math.max(0,tot-pagoRef(ref.id));
+ var cat=ehAt?(ref.tipo==='refeicao'?'alimentacao':(ref.tipo==='deslocamento'?'transporte':'passeios')):catRes(ref);
+ formGasto(v,null,{valor:f||0,categoria:cat,descricao:ehAt?ref.titulo:nomeRes(ref),ref_id:ref.id,data:hoje()})}
+
+// atividades
+function formAtividade(v,a,diaPadrao){var novo=!a;a=a||{tipo:'passeio',status:'ideia',data:diaPadrao||'',quem:(v.pessoas||PES()).slice(),adultos:'',criancas:''};
+ var h='<h2>'+(novo?'Nova atividade':'Editar atividade')+'</h2>';
+ if(!novo){var gs=mem.gastos.filter(function(g){return g.ref_id===a.id}),tot=totalAtiv(a),pg=pagoRef(a.id);
+  h+='<div class="card"><div class="ct">Pagamento<button class="sb" data-pagar="1">+ Registrar pagamento</button></div>'+(gs.length?gs.map(function(g){return '<div class="row"><span>'+dt(g.data)+' · '+esc(g.quem)+'</span><b>'+R(g.valor)+'</b></div>'}).join(''):'<div class="mu">Nenhum pagamento lançado.</div>')+(tot?'<div class="mu" style="margin-top:6px">Ingressos: '+R(tot)+(tot-pg>0.009?' · falta '+R(tot-pg):'')+'</div>':'')+'</div>'}
+ h+=campo('O que é','titulo',a.titulo,'placeholder="Ex.: Ilha do Campeche"');
+ h+='<div class="f"><span>Tipo</span>'+chips('tipo',TIPOS_AT.map(function(t){return [t[0],t[1]+' '+t[2]]}),a.tipo)+'</div>';
+ h+='<div class="tc"><label class="f"><span>Dia</span><select class="in1" name="data"><option value="">Sem data (ideia)</option>'+listaDias(v).map(function(d){return '<option value="'+d+'"'+(d===a.data?' selected':'')+'>'+dtc(d)+' '+dt(d)+'</option>'}).join('')+'</select></label>'+chora('Hora','hora',a.hora)+'</div>';
+ h+='<div class="tc">'+campo('Duração','duracao',a.duracao,'placeholder="4h"')+campo('Local','local',a.local)+'</div>';
+ h+='<div class="f"><span>Quem vai</span>'+chipsM('quem',PES(),a.quem)+'</div>';
+ h+='<div class="f"><span>Status</span>'+chips('status',[['ideia','Ideia'],['comprado','Comprado'],['feito','Feito']],a.status||'ideia')+'</div>';
+ h+='<details class="mais"'+(a.adulto_valor||a.codigo||a.notas||(a.anexos&&a.anexos.length)?' open':'')+'><summary>Ingressos, voucher e anotações</summary><div class="dc">';
+ h+='<div class="tc">'+cnum('Adultos (qtd)','adultos',a.adultos)+cnum('Valor por adulto','adulto_valor',a.adulto_valor,'R$')+'</div><div class="tc">'+cnum('Crianças (qtd)','criancas',a.criancas)+cnum('Valor por criança','crianca_valor',a.crianca_valor,'R$')+'</div><p class="mu" data-tot style="margin:-6px 0 12px"></p>';
+ h+=campo('Código da reserva','codigo',a.codigo)+campo('Endereço','endereco',a.endereco)+blocoAnexos(a.anexos,'Ingresso / voucher')+'<label class="f"><span>Anotações</span><textarea class="in1" name="notas" placeholder="Levar protetor, chegar 30 min antes">'+esc(a.notas||'')+'</textarea></label>';
+ h+='<label class="sw"><span>⭐ Voltaria</span><input type="checkbox" name="voltaria"'+(a.voltaria?' checked':'')+'></label></div></details>';
+ if(!novo&&a.endereco)h+='<p>'+maps(a.endereco)+'</p>';
+ h+=rodape(novo,'Excluir atividade');
+ abrir(h,function(s){var pegaAnexos=ligarAnexos(s,a.anexos,v.id);$('[data-x]',s).onclick=fechar;limparErro(s);
+  function tot(){var t=numOu0(val(s,'adultos'))*numOu0(val(s,'adulto_valor'))+numOu0(val(s,'criancas'))*numOu0(val(s,'crianca_valor'));$('[data-tot]',s).textContent=t?'Total dos ingressos: '+R(t):''}
+  s.addEventListener('input',tot);tot();
+  var pb=$('[data-pagar]',s);pb&&(pb.onclick=function(){formPagamento(v,a)});
+  if(!novo)$('[data-del]',s).onclick=function(){confirmar(this,'Toque de novo pra excluir',function(){excluir('atividades',a.id);fechar();render();toast('Atividade excluída')})};
+  $('[data-s]',s).onclick=function(){var t=txt(s,'titulo');if(!t){erro(s,'Diga o que é a atividade.');return}
+   var o=Object.assign({},a,{id:a.id||uid(),viagem_id:v.id,titulo:t,tipo:val(s,'tipo')||'outro',data:val(s,'data'),hora:val(s,'hora'),duracao:txt(s,'duracao'),local:txt(s,'local'),quem:vals(s,'quem'),status:val(s,'status')||'ideia',
+    adultos:numOu0(val(s,'adultos'))||'',adulto_valor:numOu0(val(s,'adulto_valor'))||'',criancas:numOu0(val(s,'criancas'))||'',crianca_valor:numOu0(val(s,'crianca_valor'))||'',codigo:txt(s,'codigo'),endereco:txt(s,'endereco'),notas:txt(s,'notas'),voltaria:val(s,'voltaria'),criado:a.criado||new Date().toISOString()});
+   o.anexos=pegaAnexos();if(!o.anexos.length)delete o.anexos;
+   salvar('atividades',o);if(o.data)st.dia=o.data;fechar();render();toast(novo?'Atividade criada':'Atividade atualizada')}})}
+
+// mala
+function addItemMala(v,texto){texto=(texto||'').trim();if(!texto)return false;salvar('mala',{id:uid(),viagem_id:v.id,texto:texto,feito:false,criado:new Date().toISOString()});return true}
+function formModelo(v){var ms=MODELOS_PADRAO.concat(mem.modelos);
+ abrir('<h2>Usar modelo</h2><p class="mu">Os itens do modelo entram na lista. O que já tem não repete.</p>'+ms.map(function(m){return '<button class="btn sec" data-m="'+esc(m.id)+'">'+esc(m.nome)+' <span class="mu">('+m.itens.length+' itens)</span></button>'}).join('')+'<button class="btn sec" data-x="1" style="margin-top:18px">Cancelar</button>',function(s){$('[data-x]',s).onclick=fechar;
+  s.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){var m=ms.filter(function(x){return x.id===b.dataset.m})[0],ja=de('mala',v.id).map(function(i){return i.texto.toLowerCase()}),n=0;
+   m.itens.forEach(function(t){if(ja.indexOf(t.toLowerCase())<0){addItemMala(v,t);n++}});fechar();render();toast(n?n+' itens adicionados':'Todos os itens já estavam na lista')}})})}
+function formSalvarModelo(v){abrir('<h2>Salvar como modelo</h2>'+campo('Nome do modelo','nome','','placeholder="Ex.: Praia com crianças"')+'<p class="err"></p><button class="btn" data-s="1">Salvar</button><button class="btn sec" data-x="1">Cancelar</button>',function(s){$('[data-x]',s).onclick=fechar;limparErro(s);
+ $('[data-s]',s).onclick=function(){var n=txt(s,'nome');if(!n){erro(s,'Dê um nome pro modelo.');return}salvar('modelos',{id:uid(),nome:n,itens:de('mala',v.id).map(function(i){return i.texto}),criado:new Date().toISOString()});fechar();toast('Modelo salvo. Aparece em todas as viagens.')}})}
+
+// ---------- PDF da viagem ----------
+function gerarPdf(v){toast('Gerando PDF…');carregarScript('jspdf.js').then(function(){
+ var J=window.jspdf&&window.jspdf.jsPDF;if(!J)throw 0;var doc=new J({unit:'mm',format:'a4'}),y=18,W=210,mx=16,c=contas(v);
+ function t(s){return String(s==null?'':s).replace(/→/g,'-').replace(/[^\u0000-\u00ff€]/g,'').replace(/ +/g,' ').trim()}
+ function linha(a,b,neg){if(y>280){doc.addPage();y=18}doc.setFont('helvetica',neg?'bold':'normal');doc.text(t(a),mx,y);if(b!=null)doc.text(t(b),W-mx,y,{align:'right'});y+=6}
+ function tit(s){y+=4;if(y>270){doc.addPage();y=18}doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(15,118,110);doc.text(t(s),mx,y);doc.setTextColor(0);doc.setFontSize(10.5);y+=7}
+ doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(15,118,110);doc.text(t(v.destino),mx,y);y+=8;doc.setTextColor(90);doc.setFontSize(11);doc.setFont('helvetica','normal');
+ doc.text(dt(v.inicio)+'/'+v.inicio.slice(0,4)+' a '+dt(v.fim)+'/'+v.fim.slice(0,4)+(v.pessoas&&v.pessoas.length?'  ·  '+t(v.pessoas.join(', ')):''),mx,y);y+=4;doc.setTextColor(0);doc.setFontSize(10.5);
+ tit('Resumo');linha('Total gasto',R(c.total),true);if(v.orcamento)linha('Orçamento',R(v.orcamento)),linha(v.orcamento-c.total<0?'Passou do orçamento':'Sobrou do orçamento',R(Math.abs(v.orcamento-c.total)));
+ tit('Por categoria');Object.keys(c.cat).sort(function(a,b){return c.cat[b]-c.cat[a]}).forEach(function(k){linha((CAT[k]||CAT.outros).n,R(c.cat[k])+'  ('+N(c.cat[k]/c.total*100,0)+'%)')});
+ tit('Fechamento');linha('Divisão: '+textoDivisao(v));linha('Total que entra na divisão',R(c.div));if(c.fora)linha('Fora da divisão',R(c.fora));
+ P().forEach(function(n){linha(n+': deveria pagar '+R(c.deve[n])+', pagou '+R(c.pagoDiv[n]))});
+ linha(!c.div?'Sem gastos pra dividir':(c.acerto<0.01?'Ninguém deve nada':c.de+' passa '+R(c.acerto)+' pra '+c.para),null,true);if(v.acerto)linha('Acertado em '+dt(v.acerto.data));
+ tit('Gastos');doc.setFontSize(9.5);
+ gastosDe(v.id).sort(function(a,b){return a.data===b.data?((a.criado||'')<(b.criado||'')?-1:1):(a.data<b.data?-1:1)}).forEach(function(g){var d=(g.descricao||g.subtipo||(CAT[g.categoria]||CAT.outros).n);if(d.length>46)d=d.slice(0,45)+'…';
+  linha(dt(g.data)+'   '+d+'   ('+g.quem+(g.divide?'':', fora da divisão')+')',(g.moeda&&g.moeda!=='BRL'?g.moeda+' '+N(g.valor_orig,2)+' = ':'')+R(g.valor))});
+ var nm='Viagem_'+t(v.destino).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'_')+'_'+v.inicio.slice(0,7)+'.pdf';
+ var blob=doc.output('blob'),file=null;try{file=new File([blob],nm,{type:'application/pdf'})}catch(e){}
+ if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:nm}).catch(function(){baixar2(blob,nm)})}else baixar2(blob,nm)
+}).catch(function(){toast('Não deu pra gerar o PDF agora. Abra o app com internet uma vez e tente de novo.')})}
+function baixar2(blob,nm){var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);toast('PDF pronto')}
+var scripts={};function carregarScript(src){if(scripts[src])return scripts[src];scripts[src]=new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){delete scripts[src];rej()};document.head.appendChild(s)});return scripts[src]}
+
+// ---------- ligações ----------
+function ligarInicio(){var a=$('#app');
+ a.querySelectorAll('[data-v]').forEach(function(e){e.onclick=function(){ir('viagem',e.dataset.v,'resumo')}});
+ var n=$('[data-a=novav]',a);n&&(n.onclick=function(){formViagem(null)});
+ var c=$('[data-a=config]',a);c&&(c.onclick=formConfig);
+ var x=$('[data-a=exemplo]',a);x&&(x.onclick=exemplo)}
+function ligarViagem(v){var a=$('#app'),on=function(sel,fn){var e=$(sel,a);e&&(e.onclick=fn)};
+ on('[data-a=voltar]',function(){ir('inicio')});
+ on('[data-a=editv]',function(){formViagem(v)});
+ a.querySelectorAll('[data-aba]').forEach(function(b){b.onclick=function(){ir('viagem',v.id,b.dataset.aba)}});
+ on('[data-a=novog]',function(){formGasto(v,null)});
+ on('[data-a=novat]',function(){formAtividade(v,null,st.dia)});
+ on('[data-a=novres]',function(){formReserva(v,null,null)});
+ a.querySelectorAll('[data-g]').forEach(function(e){e.onclick=function(){formGasto(v,achar('gastos',e.dataset.g))}});
+ a.querySelectorAll('[data-res]').forEach(function(e){e.onclick=function(){var r=achar('reservas',e.dataset.res);r&&formReserva(v,r)}});
+ a.querySelectorAll('[data-at]').forEach(function(e){e.onclick=function(){var x=achar('atividades',e.dataset.at);x&&formAtividade(v,x)}});
+ a.querySelectorAll('[data-agendar]').forEach(function(e){e.onclick=function(ev){ev.stopPropagation();formAtividade(v,achar('atividades',e.dataset.agendar))}});
+ a.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){st.filtro=b.dataset.f;render()}});
+ a.querySelectorAll('[data-dia]').forEach(function(b){b.onclick=function(){st.dia=b.dataset.dia;render()}});
+ var ds=$('#dias .on',a);ds&&ds.scrollIntoView({inline:'center',block:'nearest'});
+ on('[data-a=editdiv]',function(){formDivisao(v)});
+ on('[data-a=pdf]',function(){gerarPdf(v)});
+ on('[data-a=acertar]',function(){var c=contas(v);v.acerto={data:hoje(),texto:c.de+' passou '+R(c.acerto)+' pra '+c.para};salvar('viagens',v);render();toast('Acerto registrado')});
+ on('[data-a=desacertar]',function(){v.acerto=null;salvar('viagens',v);render()});
+ // mala
+ var ni=$('#novoitem',a);if(ni){var add=function(){if(addItemMala(v,ni.value)){render();var n2=$('#novoitem');n2&&n2.focus()}};on('[data-a=additem]',add);ni.addEventListener('keydown',function(e){if(e.key==='Enter')add()})}
+ a.querySelectorAll('[data-ck]').forEach(function(c){c.onchange=function(){var i=achar('mala',c.dataset.ck);if(i){i.feito=c.checked;salvar('mala',i);setTimeout(render,250)}}});
+ a.querySelectorAll('[data-rmi]').forEach(function(b){b.onclick=function(){excluir('mala',b.dataset.rmi);render()}});
+ on('[data-a=desmarcar]',function(){de('mala',v.id).forEach(function(i){if(i.feito){i.feito=false;salvar('mala',i)}});render()});
+ on('[data-a=usarmodelo]',function(){formModelo(v)});
+ on('[data-a=salvarmodelo]',function(){formSalvarModelo(v)});
+ var todos=[];mem.reservas.concat(mem.atividades,mem.gastos).forEach(function(x){(x.anexos||[]).forEach(function(an){todos.push(an)})});ligarListaAnexos(a,todos)}
+
+function exemplo(){var p=P(),i=hoje(),f=somaDia(i,6);
+ var v={id:uid(),destino:'Viagem de exemplo',inicio:i,fim:f,orcamento:8000,alim_dia:300,divisao:{modo:'meio'},acerto:null,pessoas:PES().slice(),carro:{distancia:1300,consumo:12,preco:6.2,pedagios:180},criado:new Date().toISOString()};salvar('viagens',v);
+ var hot={id:uid(),viagem_id:v.id,tipo:'hotel',nome:'Pousada Mar Azul',checkin_data:i,checkin_hora:'14:00',checkout_data:f,checkout_hora:'11:00',cafe:true,por_onde:'Booking',codigo:'4471-882',valor_total:2800,hospedes:PES().slice(),criado:new Date().toISOString()};salvar('reservas',hot);
+ [[1600,'hospedagem',0,'Pousada Mar Azul (sinal)',null,hot.id],[187.5,'carro',0,'Posto BR','Gasolina'],[8.4,'carro',1,'Pedágio Palhoça','Pedágio'],[342,'alimentacao',0,'Ostradamus','Jantar'],[36,'alimentacao',1,'Sorvete das crianças','Doces e sorvete'],[520,'passeios',1,'Ilha do Campeche'],[65,'compras',1,'Lembrancinha',null,null,false]].forEach(function(x){
+  salvar('gastos',{id:uid(),viagem_id:v.id,valor:x[0],categoria:x[1],quem:p[x[2]],divide:x[6]!==false,descricao:x[3],subtipo:x[4]||'',ref_id:x[5]||undefined,data:i,criado:new Date().toISOString()})});
+ salvar('atividades',{id:uid(),viagem_id:v.id,titulo:'Ilha do Campeche',tipo:'passeio',data:somaDia(i,1),hora:'08:30',duracao:'4h',quem:PES().slice(),status:'comprado',adultos:2,adulto_valor:160,criancas:2,crianca_valor:100,notas:'Levar protetor e roupa de banho',criado:new Date().toISOString()});
+ salvar('atividades',{id:uid(),viagem_id:v.id,titulo:'Lagoa da Conceição',tipo:'passeio',data:'',quem:PES().slice(),status:'ideia',criado:new Date().toISOString()});
+ ir('viagem',v.id,'resumo')}
+
+// ---------- login ----------
+function telaLogin(){return '<div class="login" id="login"><div class="logo">🧳</div><h1>Controle de Viagens</h1><p class="mu" style="text-align:center;margin:0 0 24px">Entre com o seu e-mail e senha</p>'+
+ '<label class="f"><span>E-mail</span><input class="in1" name="email" type="email" autocomplete="username" inputmode="email"></label>'+
+ '<label class="f"><span>Senha</span><input class="in1" name="senha" type="password" autocomplete="current-password"></label>'+
+ '<p class="err"></p><button class="btn" data-entrar="1">Entrar</button></div>'}
+function ligarLogin(){var s=$('#login');var b=$('[data-entrar]',s);
+ function entrar(){var e=txt(s,'email'),p=val(s,'senha');if(!e||!p){erro(s,'Coloque e-mail e senha.');return}
+  if(!sb){erro(s,'Sem internet agora. Tente de novo quando tiver sinal.');return}
+  b.textContent='Entrando…';b.disabled=true;
+  sb.auth.signInWithPassword({email:e,password:p}).then(function(r){b.textContent='Entrar';b.disabled=false;
+   if(r.error){erro(s,/invalid/i.test(r.error.message)?'E-mail ou senha errados.':(/fetch|network/i.test(r.error.message)?'Sem internet agora. Tente de novo quando tiver sinal.':r.error.message));return}
+   sessao=r.data.session;marcarEntrou(e);pronto=true;render();sincronizar();ouvir()}).catch(function(){b.textContent='Entrar';b.disabled=false;erro(s,'Sem internet agora. Tente de novo quando tiver sinal.')})}
+ b.onclick=entrar;s.addEventListener('keydown',function(ev){if(ev.key==='Enter')entrar()});s.addEventListener('input',function(){erro(s,'')})}
+
+carregar();
+if(REMOTO){render();var sc=document.createElement('script');sc.src='supabase.js';sc.onload=iniciarRemoto;sc.onerror=function(){pronto=true;sync.st='off';render()};document.head.appendChild(sc)}
+else render();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}}
+})();
+</script>
+</body>
+</html>
